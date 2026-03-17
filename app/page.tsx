@@ -16,6 +16,46 @@ import {
 type Lang = "en" | "uk" | "cs";
 type Severity = "High" | "Medium" | "Low";
 
+type Translation = {
+  badge: string;
+  title: string;
+  subtitle: string;
+  supportedFiles: string;
+  aiOutput: string;
+  useCase: string;
+  analyzeDocument: string;
+  dropFile: string;
+  dropHint: string;
+  selected: string;
+  optionalText: string;
+  optionalTextPlaceholder: string;
+  runReview: string;
+  documentView: string;
+  extractedText: string;
+  riskAssessment: string;
+  structuredFindings: string;
+  documentType: string;
+  issuesDetected: string;
+  chunksAnalyzed: string;
+  quickAssessment: string;
+  recommendation: string;
+  noAnalysis: string;
+  medium: string;
+  high: string;
+  low: string;
+  legal: string;
+  aiStructured: string;
+  fileTypes: string;
+  analyzing: string;
+  ready: string;
+  noPreview: string;
+  fileAttached: string;
+  extractedTextLabel: string;
+  uploadRequired: string;
+  unknownError: string;
+  summaryFallback: string;
+};
+
 type RiskItem = {
   clause: string;
   reason: string;
@@ -31,7 +71,7 @@ type AnalysisResult = {
   extractedText?: string;
 };
 
-const translations = {
+const translations: Record<Lang, Translation> = {
   en: {
     badge: "LEGAL AI WORKSPACE",
     title: "LegisFlow",
@@ -94,9 +134,11 @@ const translations = {
       "Встав текст договору або додай контекст для юридичного аналізу...",
     runReview: "Запустити юридичний аналіз",
     documentView: "Перегляд документа",
-    extractedText: "Попередній перегляд завантаженого або проаналізованого контенту.",
+    extractedText:
+      "Попередній перегляд завантаженого або проаналізованого контенту.",
     riskAssessment: "AI-оцінка ризиків",
-    structuredFindings: "Структуровані висновки для юридичного та бізнес-аналізу.",
+    structuredFindings:
+      "Структуровані висновки для юридичного та бізнес-аналізу.",
     documentType: "ТИП ДОКУМЕНТА",
     issuesDetected: "ЗНАЙДЕНО ПРОБЛЕМ",
     chunksAnalyzed: "ПРОАНАЛІЗОВАНО ЧАСТИН",
@@ -140,7 +182,8 @@ const translations = {
     documentView: "Zobrazení dokumentu",
     extractedText: "Náhled nahraného nebo analyzovaného obsahu.",
     riskAssessment: "AI hodnocení rizik",
-    structuredFindings: "Strukturované závěry pro právní a business revizi.",
+    structuredFindings:
+      "Strukturované závěry pro právní a business revizi.",
     documentType: "TYP DOKUMENTU",
     issuesDetected: "NALEZENÉ PROBLÉMY",
     chunksAnalyzed: "ANALYZOVANÉ BLOKY",
@@ -164,7 +207,7 @@ const translations = {
     summaryFallback:
       "Dokument byl zpracován, ale model nevrátil stručné shrnutí.",
   },
-} as const;
+};
 
 function getSeverityStyle(severity: Severity) {
   if (severity === "High") {
@@ -176,7 +219,7 @@ function getSeverityStyle(severity: Severity) {
   return "border-zinc-200 bg-zinc-100 text-zinc-700";
 }
 
-function getSeverityLabel(severity: Severity, t: (typeof translations)["en"]) {
+function getSeverityLabel(severity: Severity, t: Translation) {
   if (severity === "High") return t.high;
   if (severity === "Medium") return t.medium;
   return t.low;
@@ -232,7 +275,7 @@ function buildHighlightedHtml(text: string, risks: RiskItem[]) {
 
 export default function Page() {
   const [lang, setLang] = useState<Lang>("en");
-  const t = useMemo(() => translations[lang], [lang]);
+  const t: Translation = useMemo(() => translations[lang], [lang]);
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [noteText, setNoteText] = useState("");
@@ -334,10 +377,10 @@ export default function Page() {
           <div className="rounded-[32px] border border-black/6 bg-white/85 p-6 shadow-[0_18px_60px_rgba(0,0,0,0.05)] backdrop-blur-xl md:p-8">
             <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
               <div className="max-w-4xl">
-     <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.28em] text-emerald-700 shadow-sm">
-  <Shield className="h-3.5 w-3.5 text-emerald-700" />
-  {t.badge}
-</div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.28em] text-emerald-700 shadow-sm">
+                  <Shield className="h-3.5 w-3.5 text-emerald-700" />
+                  {t.badge}
+                </div>
 
                 <h1 className="mt-4 text-4xl font-semibold tracking-[-0.04em] text-zinc-950 md:text-6xl">
                   {t.title}

@@ -1,0 +1,705 @@
+"use client";
+
+import { useMemo, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  FileText,
+  Globe,
+  Loader2,
+  ScanText,
+  Shield,
+  UploadCloud,
+} from "lucide-react";
+
+type Lang = "en" | "uk" | "cs";
+type Severity = "High" | "Medium" | "Low";
+
+type RiskItem = {
+  clause: string;
+  reason: string;
+  severity: Severity;
+  suggestion: string;
+};
+
+type AnalysisResult = {
+  summary?: string;
+  documentType?: string;
+  chunksAnalyzed?: number;
+  risks: RiskItem[];
+  extractedText?: string;
+};
+
+const translations = {
+  en: {
+    badge: "LEGAL AI WORKSPACE",
+    title: "LegisFlow",
+    subtitle:
+      "AI Legal Compliance Agent for contracts, HR documents, and policy reviews. Upload a file or paste text, review extracted content, and generate structured legal risk findings.",
+    supportedFiles: "SUPPORTED FILES",
+    aiOutput: "AI OUTPUT",
+    useCase: "USE CASE",
+    analyzeDocument: "Analyze document",
+    dropFile: "Drop file or click to upload",
+    dropHint:
+      "Best for contracts, NDAs, HR policies, service agreements, DPAs, and vendor documents.",
+    selected: "Selected",
+    optionalText: "Text for analysis",
+    optionalTextPlaceholder:
+      "Paste contract text or add extra context for the legal review...",
+    runReview: "Run legal review",
+    documentView: "Document view",
+    extractedText: "Preview of uploaded or analyzed content.",
+    riskAssessment: "AI risk assessment",
+    structuredFindings: "Structured findings for legal and business review.",
+    documentType: "DOCUMENT TYPE",
+    issuesDetected: "ISSUES DETECTED",
+    chunksAnalyzed: "CHUNKS ANALYZED",
+    quickAssessment: "QUICK ASSESSMENT",
+    recommendation: "RECOMMENDATION",
+    noAnalysis:
+      "No analysis yet. Upload a file or paste text and run the legal review.",
+    medium: "MEDIUM",
+    high: "HIGH",
+    low: "LOW",
+    legal: "Legal, HR, SMB operations",
+    aiStructured: "Structured JSON + risk review",
+    fileTypes: "PDF, DOCX, TXT",
+    analyzing: "Analyzing...",
+    ready: "Ready for review",
+    noPreview: "No content loaded yet.",
+    fileAttached: "File attached",
+    extractedTextLabel: "Extracted text",
+    uploadRequired: "Please upload a file or paste text first.",
+    unknownError: "Something went wrong during analysis.",
+    summaryFallback:
+      "The document was processed, but no summary was returned by the model.",
+  },
+  uk: {
+    badge: "LEGAL AI WORKSPACE",
+    title: "LegisFlow",
+    subtitle:
+      "AI-агент юридичної відповідності для договорів, HR-документів і політик. Завантаж файл або встав текст, переглянь контент і згенеруй структурований звіт по ризиках.",
+    supportedFiles: "ПІДТРИМУВАНІ ФАЙЛИ",
+    aiOutput: "AI ВИХІД",
+    useCase: "СФЕРА ВИКОРИСТАННЯ",
+    analyzeDocument: "Аналіз документа",
+    dropFile: "Перетягни файл або натисни для завантаження",
+    dropHint:
+      "Найкраще для договорів, NDA, HR-політик, сервісних угод, DPA та документів постачальників.",
+    selected: "Обрано",
+    optionalText: "Текст для аналізу",
+    optionalTextPlaceholder:
+      "Встав текст договору або додай контекст для юридичного аналізу...",
+    runReview: "Запустити юридичний аналіз",
+    documentView: "Перегляд документа",
+    extractedText: "Попередній перегляд завантаженого або проаналізованого контенту.",
+    riskAssessment: "AI-оцінка ризиків",
+    structuredFindings: "Структуровані висновки для юридичного та бізнес-аналізу.",
+    documentType: "ТИП ДОКУМЕНТА",
+    issuesDetected: "ЗНАЙДЕНО ПРОБЛЕМ",
+    chunksAnalyzed: "ПРОАНАЛІЗОВАНО ЧАСТИН",
+    quickAssessment: "ШВИДКА ОЦІНКА",
+    recommendation: "РЕКОМЕНДАЦІЯ",
+    noAnalysis:
+      "Аналізу ще немає. Завантаж файл або встав текст і запусти перевірку.",
+    medium: "СЕРЕДНІЙ",
+    high: "ВИСОКИЙ",
+    low: "НИЗЬКИЙ",
+    legal: "Юридичні, HR та SMB процеси",
+    aiStructured: "Structured JSON + аналіз ризиків",
+    fileTypes: "PDF, DOCX, TXT",
+    analyzing: "Аналізую...",
+    ready: "Готово до перевірки",
+    noPreview: "Контент ще не завантажено.",
+    fileAttached: "Файл додано",
+    extractedTextLabel: "Витягнутий текст",
+    uploadRequired: "Спочатку завантаж файл або встав текст.",
+    unknownError: "Щось пішло не так під час аналізу.",
+    summaryFallback:
+      "Документ оброблено, але модель не повернула короткий висновок.",
+  },
+  cs: {
+    badge: "LEGAL AI WORKSPACE",
+    title: "LegisFlow",
+    subtitle:
+      "AI agent pro právní compliance smluv, HR dokumentů a interních politik. Nahraj soubor nebo vlož text, zkontroluj obsah a vygeneruj strukturované hodnocení rizik.",
+    supportedFiles: "PODPOROVANÉ SOUBORY",
+    aiOutput: "AI VÝSTUP",
+    useCase: "POUŽITÍ",
+    analyzeDocument: "Analýza dokumentu",
+    dropFile: "Přetáhni soubor nebo klikni pro nahrání",
+    dropHint:
+      "Ideální pro smlouvy, NDA, HR politiky, servisní smlouvy, DPA a vendor dokumenty.",
+    selected: "Vybráno",
+    optionalText: "Text pro analýzu",
+    optionalTextPlaceholder:
+      "Vlož text smlouvy nebo doplň kontext pro právní kontrolu...",
+    runReview: "Spustit právní kontrolu",
+    documentView: "Zobrazení dokumentu",
+    extractedText: "Náhled nahraného nebo analyzovaného obsahu.",
+    riskAssessment: "AI hodnocení rizik",
+    structuredFindings: "Strukturované závěry pro právní a business revizi.",
+    documentType: "TYP DOKUMENTU",
+    issuesDetected: "NALEZENÉ PROBLÉMY",
+    chunksAnalyzed: "ANALYZOVANÉ BLOKY",
+    quickAssessment: "RYCHLÉ HODNOCENÍ",
+    recommendation: "DOPORUČENÍ",
+    noAnalysis:
+      "Zatím žádná analýza. Nahraj soubor nebo vlož text a spusť kontrolu.",
+    medium: "STŘEDNÍ",
+    high: "VYSOKÉ",
+    low: "NÍZKÉ",
+    legal: "Právo, HR, SMB operace",
+    aiStructured: "Structured JSON + kontrola rizik",
+    fileTypes: "PDF, DOCX, TXT",
+    analyzing: "Analyzuji...",
+    ready: "Připraveno ke kontrole",
+    noPreview: "Obsah zatím není načten.",
+    fileAttached: "Soubor připojen",
+    extractedTextLabel: "Extrahovaný text",
+    uploadRequired: "Nejprve nahraj soubor nebo vlož text.",
+    unknownError: "Během analýzy došlo k chybě.",
+    summaryFallback:
+      "Dokument byl zpracován, ale model nevrátil stručné shrnutí.",
+  },
+} as const;
+
+function getSeverityStyle(severity: Severity) {
+  if (severity === "High") {
+    return "border-red-200 bg-red-50 text-red-700";
+  }
+  if (severity === "Medium") {
+    return "border-amber-200 bg-amber-50 text-amber-700";
+  }
+  return "border-zinc-200 bg-zinc-100 text-zinc-700";
+}
+
+function getSeverityLabel(severity: Severity, t: (typeof translations)["en"]) {
+  if (severity === "High") return t.high;
+  if (severity === "Medium") return t.medium;
+  return t.low;
+}
+
+function extractAnalysis(payload: any): AnalysisResult {
+  const data = payload?.object ?? payload ?? {};
+  return {
+    summary: data.summary ?? "",
+    documentType: data.documentType ?? data.document_type ?? "General document",
+    chunksAnalyzed: data.chunksAnalyzed ?? data.chunks_analyzed ?? 0,
+    risks: Array.isArray(data.risks) ? data.risks : [],
+    extractedText: data.extractedText ?? "",
+  };
+}
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function normalizeWhitespace(value: string) {
+  return value.replace(/\s+/g, " ").trim();
+}
+
+function buildHighlightedHtml(text: string, risks: RiskItem[]) {
+  if (!text?.trim()) return "";
+
+  let html = escapeHtml(text);
+
+  const sortedRisks = [...risks]
+    .filter((r) => r.clause?.trim())
+    .sort((a, b) => b.clause.length - a.clause.length);
+
+  for (const risk of sortedRisks) {
+    const normalizedClause = normalizeWhitespace(risk.clause);
+    if (!normalizedClause) continue;
+
+    const safeClause = escapeHtml(normalizedClause);
+    const regex = new RegExp(escapeRegExp(safeClause), "gi");
+
+    html = html.replace(regex, `<mark class="risk-highlight">$&</mark>`);
+  }
+
+  return html;
+}
+
+export default function Page() {
+  const [lang, setLang] = useState<Lang>("en");
+  const t = useMemo(() => translations[lang], [lang]);
+
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [noteText, setNoteText] = useState("");
+  const [previewText, setPreviewText] = useState("");
+  const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [errorText, setErrorText] = useState("");
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const highlightedHtml = useMemo(() => {
+    if (!previewText) return "";
+    if (!analysis?.risks?.length) return escapeHtml(previewText);
+    return buildHighlightedHtml(previewText, analysis.risks);
+  }, [previewText, analysis]);
+
+  const handlePickFile = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (file: File | null) => {
+    if (!file) return;
+
+    setSelectedFile(file);
+    setAnalysis(null);
+    setErrorText("");
+
+    if (file.type === "text/plain" || file.name.toLowerCase().endsWith(".txt")) {
+      try {
+        const txt = await file.text();
+        setPreviewText(txt);
+      } catch {
+        setPreviewText(`${t.fileAttached}: ${file.name}`);
+      }
+      return;
+    }
+
+    setPreviewText(`${t.fileAttached}: ${file.name}`);
+  };
+
+  const handleAnalyze = async () => {
+    if (!selectedFile && !noteText.trim()) {
+      setErrorText(t.uploadRequired);
+      return;
+    }
+
+    setLoading(true);
+    setErrorText("");
+    setAnalysis(null);
+
+    try {
+      const formData = new FormData();
+
+      if (selectedFile) {
+        formData.append("file", selectedFile);
+      }
+
+      if (noteText.trim()) {
+        formData.append("documentText", noteText.trim());
+      }
+
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!res.ok) {
+        const message = await res.text();
+        throw new Error(message || t.unknownError);
+      }
+
+      const payload = await res.json();
+      const normalized = extractAnalysis(payload);
+      setAnalysis(normalized);
+
+      if (normalized.extractedText) {
+        setPreviewText(normalized.extractedText);
+      } else if (noteText.trim()) {
+        setPreviewText(noteText.trim());
+      }
+    } catch (error: any) {
+      setErrorText(error?.message || t.unknownError);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="relative min-h-screen overflow-hidden bg-white text-black">
+      <AnimatedBackground />
+
+      <motion.main
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: "easeOut" }}
+        className="relative z-10 mx-auto max-w-[1540px] px-4 py-5 md:px-6 md:py-6"
+      >
+        <header className="mb-6 grid gap-4 xl:grid-cols-[1.45fr_360px]">
+          <div className="rounded-[32px] border border-black/6 bg-white/85 p-6 shadow-[0_18px_60px_rgba(0,0,0,0.05)] backdrop-blur-xl md:p-8">
+            <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+              <div className="max-w-4xl">
+     <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.28em] text-emerald-700 shadow-sm">
+  <Shield className="h-3.5 w-3.5 text-emerald-700" />
+  {t.badge}
+</div>
+
+                <h1 className="mt-4 text-4xl font-semibold tracking-[-0.04em] text-zinc-950 md:text-6xl">
+                  {t.title}
+                </h1>
+
+                <p className="mt-4 max-w-3xl text-balance text-sm leading-7 text-zinc-600 md:text-[15px]">
+                  {t.subtitle}
+                </p>
+              </div>
+
+              <div className="inline-flex w-fit items-center gap-1 rounded-2xl border border-black/8 bg-white/85 p-1.5">
+                <LanguageButton lang={lang} current="en" onClick={setLang}>
+                  EN
+                </LanguageButton>
+                <LanguageButton lang={lang} current="uk" onClick={setLang}>
+                  UA
+                </LanguageButton>
+                <LanguageButton lang={lang} current="cs" onClick={setLang}>
+                  CZ
+                </LanguageButton>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid gap-3">
+            <InfoCard title={t.supportedFiles} value={t.fileTypes} />
+            <InfoCard title={t.aiOutput} value={t.aiStructured} />
+            <InfoCard title={t.useCase} value={t.legal} />
+          </div>
+        </header>
+
+        <motion.section
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.12 }}
+          className="grid gap-4 xl:grid-cols-[420px_minmax(0,1fr)_470px]"
+        >
+          <div className="rounded-[32px] border border-black/6 bg-white/85 p-5 shadow-[0_18px_60px_rgba(0,0,0,0.05)] backdrop-blur-xl">
+            <div className="mb-4 flex items-center gap-2.5">
+              <UploadCloud className="h-5 w-5 text-zinc-700" />
+              <h2 className="text-xl font-semibold text-zinc-950">
+                {t.analyzeDocument}
+              </h2>
+            </div>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".pdf,.doc,.docx,.txt"
+              className="hidden"
+              onChange={(e) => handleFileChange(e.target.files?.[0] || null)}
+            />
+
+            <button
+              type="button"
+              onClick={handlePickFile}
+              className="group mb-4 flex w-full flex-col items-center justify-center rounded-[26px] border border-dashed border-zinc-300 bg-zinc-50 px-5 py-10 text-center transition hover:border-zinc-400 hover:bg-white"
+            >
+              <div className="mb-3 rounded-2xl border border-black/5 bg-white p-3 shadow-sm">
+                <FileText className="h-9 w-9 text-zinc-700" />
+              </div>
+
+              <div className="text-xl font-medium text-zinc-900">
+                {t.dropFile}
+              </div>
+
+              <p className="mt-3 max-w-sm text-sm leading-6 text-zinc-500">
+                {t.dropHint}
+              </p>
+
+              {selectedFile && (
+                <div className="mt-5 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs text-zinc-700">
+                  {t.selected}: {selectedFile.name}
+                </div>
+              )}
+            </button>
+
+            <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.24em] text-zinc-500">
+              {t.optionalText}
+            </div>
+
+            <textarea
+              value={noteText}
+              onChange={(e) => setNoteText(e.target.value)}
+              placeholder={t.optionalTextPlaceholder}
+              className="min-h-[160px] w-full rounded-[22px] border border-zinc-200 bg-white p-4 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-400"
+            />
+
+            <button
+              onClick={handleAnalyze}
+              disabled={loading || (!selectedFile && !noteText.trim())}
+              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-[22px] bg-black px-5 py-3.5 text-sm font-medium text-white shadow-[0_12px_30px_rgba(0,0,0,0.18)] transition duration-300 hover:-translate-y-0.5 hover:bg-zinc-800 hover:shadow-[0_18px_34px_rgba(0,0,0,0.22)] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  {t.analyzing}
+                </>
+              ) : (
+                <>
+                  <ScanText className="h-4 w-4" />
+                  {t.runReview}
+                </>
+              )}
+            </button>
+
+            {errorText && (
+              <div className="mt-4 rounded-[20px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                {errorText}
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-[32px] border border-black/6 bg-white/85 p-5 shadow-[0_18px_60px_rgba(0,0,0,0.05)] backdrop-blur-xl">
+            <div className="mb-4">
+              <h2 className="text-xl font-semibold text-zinc-950">
+                {t.documentView}
+              </h2>
+              <p className="mt-1 max-w-[42ch] text-sm leading-6 text-zinc-500">
+                {t.extractedText}
+              </p>
+            </div>
+
+            <div className="h-[760px] overflow-y-auto rounded-[26px] border border-zinc-200/90 bg-white/70 p-6 shadow-inner">
+              {previewText ? (
+                <div>
+                  <div className="mb-3 text-[11px] font-medium uppercase tracking-[0.24em] text-zinc-500">
+                    {t.extractedTextLabel}
+                  </div>
+                  <div
+                    className="document-highlight text-[14px] leading-8 tracking-[0.01em] text-zinc-800"
+                    dangerouslySetInnerHTML={{ __html: highlightedHtml }}
+                  />
+                </div>
+              ) : (
+                <div className="flex h-full flex-col items-center justify-center text-center text-zinc-400">
+                  <FileText className="mb-3 h-10 w-10" />
+                  <p className="text-sm">{t.noPreview}</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="rounded-[32px] border border-black/6 bg-white/85 p-5 shadow-[0_18px_60px_rgba(0,0,0,0.05)] backdrop-blur-xl">
+            <div className="mb-5 flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-semibold text-zinc-950">
+                  {t.riskAssessment}
+                </h2>
+                <p className="mt-1 max-w-[42ch] text-sm leading-6 text-zinc-500">
+                  {t.structuredFindings}
+                </p>
+              </div>
+
+              {analysis?.risks?.length ? (
+                <div
+                  className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold tracking-[0.2em] ${
+                    analysis.risks.some((r) => r.severity === "High")
+                      ? getSeverityStyle("High")
+                      : analysis.risks.some((r) => r.severity === "Medium")
+                      ? getSeverityStyle("Medium")
+                      : getSeverityStyle("Low")
+                  }`}
+                >
+                  {analysis.risks.some((r) => r.severity === "High")
+                    ? t.high
+                    : analysis.risks.some((r) => r.severity === "Medium")
+                    ? t.medium
+                    : t.low}
+                </div>
+              ) : (
+                <div className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs text-zinc-600">
+                  {t.ready}
+                </div>
+              )}
+            </div>
+
+            {analysis ? (
+              <div className="space-y-4">
+                <div className="grid gap-3 md:grid-cols-3">
+                  <MetricCard
+                    title={t.documentType}
+                    value={analysis.documentType || "General document"}
+                  />
+                  <MetricCard
+                    title={t.issuesDetected}
+                    value={String(analysis.risks.length)}
+                  />
+                  <MetricCard
+                    title={t.chunksAnalyzed}
+                    value={String(analysis.chunksAnalyzed || 0)}
+                  />
+                </div>
+
+                <div className="rounded-[24px] border border-zinc-200/90 bg-white/70 p-4">
+                  <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.24em] text-zinc-500">
+                    {t.quickAssessment}
+                  </div>
+                  <p className="text-pretty text-sm leading-7 text-zinc-800">
+                    {analysis.summary || t.summaryFallback}
+                  </p>
+                </div>
+
+                <div className="max-h-[560px] space-y-4 overflow-y-auto pr-1">
+                  {analysis.risks.length > 0 ? (
+                    analysis.risks.map((risk, idx) => (
+                      <motion.div
+                        key={`${risk.reason}-${idx}`}
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.24, delay: idx * 0.05 }}
+                        className="rounded-[26px] border border-zinc-200 bg-white p-5 shadow-[0_10px_30px_rgba(0,0,0,0.04)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_rgba(0,0,0,0.07)]"
+                      >
+                        <div className="mb-3 flex items-start justify-between gap-3">
+                          <p className="max-w-[34ch] text-sm font-semibold leading-6 text-zinc-900">
+                            {risk.reason}
+                          </p>
+
+                          <span
+                            className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold tracking-[0.2em] ${getSeverityStyle(
+                              risk.severity
+                            )}`}
+                          >
+                            {getSeverityLabel(risk.severity, t)}
+                          </span>
+                        </div>
+
+                        <div className="rounded-[18px] border border-zinc-200 bg-zinc-50 px-4 py-3 italic text-sm leading-6 text-zinc-600">
+                          “{risk.clause}”
+                        </div>
+
+                        <div className="mt-3 rounded-[18px] border border-emerald-200 bg-emerald-50 p-4">
+                          <div className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-700">
+                            <CheckCircle2 className="h-4 w-4" />
+                            {t.recommendation}
+                          </div>
+
+                          <p className="text-sm leading-6 text-zinc-800">
+                            {risk.suggestion}
+                          </p>
+                        </div>
+                      </motion.div>
+                    ))
+                  ) : (
+                    <div className="rounded-[24px] border border-zinc-200/90 bg-white/70 p-4 text-sm leading-6 text-zinc-600">
+                      {t.noAnalysis}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="flex h-[690px] flex-col items-center justify-center rounded-[24px] border border-dashed border-zinc-300 bg-zinc-50 text-center text-zinc-400">
+                <AlertTriangle className="mb-3 h-10 w-10" />
+                <p className="max-w-sm text-sm leading-6">{t.noAnalysis}</p>
+              </div>
+            )}
+          </div>
+        </motion.section>
+      </motion.main>
+    </div>
+  );
+}
+
+function LanguageButton({
+  lang,
+  current,
+  onClick,
+  children,
+}: {
+  lang: Lang;
+  current: Lang;
+  onClick: (lang: Lang) => void;
+  children: React.ReactNode;
+}) {
+  const active = lang === current;
+
+  return (
+    <button
+      onClick={() => onClick(current)}
+      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition ${
+        active
+          ? "bg-black text-white"
+          : "text-zinc-600 hover:bg-zinc-100 hover:text-black"
+      }`}
+    >
+      <Globe className="h-3.5 w-3.5" />
+      {children}
+    </button>
+  );
+}
+
+function InfoCard({ title, value }: { title: string; value: string }) {
+  return (
+    <div className="rounded-[24px] border border-black/5 bg-white/80 p-5 shadow-[0_12px_40px_rgba(0,0,0,0.05)] backdrop-blur-xl">
+      <div className="text-[11px] font-medium uppercase tracking-[0.24em] text-zinc-500">
+        {title}
+      </div>
+      <div className="mt-2 text-lg font-semibold text-zinc-950">{value}</div>
+    </div>
+  );
+}
+
+function MetricCard({ title, value }: { title: string; value: string }) {
+  return (
+    <div className="rounded-[20px] border border-zinc-200/90 bg-white/70 p-4">
+      <div className="text-[11px] font-medium uppercase tracking-[0.22em] text-zinc-500">
+        {title}
+      </div>
+      <div className="mt-2 text-[15px] font-semibold leading-7 text-zinc-950">
+        {value}
+      </div>
+    </div>
+  );
+}
+
+function AnimatedBackground() {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+      <motion.div
+        className="absolute left-[-120px] top-[-80px] h-[360px] w-[360px] rounded-full bg-zinc-200/70 blur-[100px]"
+        animate={{
+          x: [0, 35, -10, 0],
+          y: [0, 25, -20, 0],
+          scale: [1, 1.08, 0.97, 1],
+        }}
+        transition={{
+          duration: 18,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+      />
+
+      <motion.div
+        className="absolute right-[-120px] top-[14%] h-[420px] w-[420px] rounded-full bg-stone-200/70 blur-[120px]"
+        animate={{
+          x: [0, -40, 14, 0],
+          y: [0, -30, 28, 0],
+          scale: [1, 1.05, 0.96, 1],
+        }}
+        transition={{
+          duration: 20,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+      />
+
+      <motion.div
+        className="absolute bottom-[-130px] left-[24%] h-[360px] w-[360px] rounded-full bg-zinc-300/40 blur-[100px]"
+        animate={{
+          x: [0, 22, -18, 0],
+          y: [0, -18, 16, 0],
+          scale: [1, 1.04, 0.98, 1],
+        }}
+        transition={{
+          duration: 22,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+      />
+
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.96),transparent_34%),linear-gradient(to_bottom,rgba(255,255,255,0.7),rgba(248,248,248,0.96))]" />
+      <div className="absolute inset-0 opacity-[0.04] [background-image:linear-gradient(rgba(0,0,0,0.35)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,0.35)_1px,transparent_1px)] [background-size:44px_44px]" />
+    </div>
+  );
+}

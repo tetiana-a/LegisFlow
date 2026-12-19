@@ -1,0 +1,28 @@
+# Law corpus. Adding a pack (Civil Code, Trade Licensing Act, ...) is a data change: add an entry
+# and its raw text file, then run `python -m retrieval.ingest`.
+#
+# Ingestion refuses any source whose licence_verified is false. Set it to true only after the
+# licence has been read on the official site and recorded below.
+
+sources:
+  - id: cz-labour-code
+    title: "Zákon č. 262/2006 Sb., zákoník práce"
+    pack: cz-employment
+    layout: cz_statute
+    url: https://www.e-sbirka.gov.cz/sb/2006/262  # TODO verify exact consolidated-version URL
+    section_url: null                              # TODO deep-link format once verified
+    version_date: null                             # TODO consolidated version date at fetch
+    licence: "TODO: confirm e-Sbírka terms of use; Czech Copyright Act § 3 excludes official works such as legal regulations from protection"
+    licence_verified: false
+    raw_file: data/raw/cz-labour-code.txt
+
+  - id: eu-gdpr
+    title: "Regulation (EU) 2016/679 (General Data Protection Regulation)"
+    pack: eu-data-protection
+    layout: eu_regulation
+    url: https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng
+    section_url: null                              # TODO deep-link format once verified
+    version_date: null                             # TODO version date at fetch
+    licence: "TODO: confirm EUR-Lex legal notice (reuse under Commission Decision 2011/833/EU)"
+    licence_verified: false
+    raw_file: data/raw/eu-gdpr.txt

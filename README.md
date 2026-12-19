@@ -127,6 +127,17 @@ npm run lint && npm run typecheck && npm test && npm run build
 cd services/retrieval && pip install -e '.[dev]' && ruff check . && pytest -q
 ```
 
+## Deployment
+
+- **Web app:** Vercel, deployed from `main`. Needs `OPENAI_API_KEY`, `OPENAI_MODEL` and `RETRIEVAL_URL`.
+- **Retrieval service:** Hugging Face Spaces (Docker, free CPU tier), deployed by
+  `.github/workflows/deploy-retrieval.yml` on every push to `main` that touches the service or
+  `data/`. The demo keeps the public law corpus in memory (`CORPUS_SOURCES`), so it needs no
+  database; it re-embeds the corpus on start (about 1-2 minutes). The Postgres/Supabase backend
+  (`DATABASE_URL`) stays available for accounts and saved analyses later.
+- Setup: add a Hugging Face write token as the GitHub secret `HF_TOKEN` and the Space id
+  (`username/legisflow-retrieval`) as the GitHub variable `HF_SPACE`.
+
 ## Roadmap
 
 | Phase | Scope | Status |

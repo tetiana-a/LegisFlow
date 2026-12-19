@@ -1,23 +1,35 @@
 """FastAPI retrieval service.
 
-DATABASE_URL=postgresql://... uvicorn retrieval.api:app
+DATABASE_URL=postgresql://... uvicorn retrieval.api:app      (Postgres + pgvector)
+CORPUS_SOURCES=data/sources.yaml uvicorn retrieval.api:app   (in-memory, no database)
 """
 
 import os
+from contextlib import asynccontextmanager
 from functools import lru_cache
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
+from .embeddings import Embedder
 from .models import Chunk, SearchResult
-from .store import Index
+from .store import Index, InMemoryIndex
 
 DISCLAIMER = (
     "LegisFlow highlights possible legal risks for review by a qualified person. "
     "It does not give legal advice."
 )
 
-app = FastAPI(title="LegisFlow retrieval", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    if os.environ.get("WARM_INDEX") == "1":
+        get_index()  # build before serving so the first request is not slow
+    yield
+
+
+app = FastAPI(title="LegisFlow retrieval", version="0.1.0", lifespan=lifespan)
 
 
 @lru_cache
@@ -25,10 +37,22 @@ def get_index() -> Index:
     from .embeddings import FastEmbedEmbedder
     from .store import PostgresIndex
 
-    dsn = os.environ.get("DATABASE_URL")
-    if not dsn:
-        raise RuntimeError("DATABASE_URL is not set")
-    return PostgresIndex(dsn, FastEmbedEmbedder())
+    if dsn := os.environ.get("DATABASE_URL"):
+        return PostgresIndex(dsn, FastEmbedEmbedder())
+    if sources := os.environ.get("CORPUS_SOURCES"):
+        return load_corpus_index(Path(sources), FastEmbedEmbedder())
+    raise RuntimeError("Set DATABASE_URL or CORPUS_SOURCES")
+
+
+def load_corpus_index(sources_yaml: Path, embedder: Embedder) -> InMemoryIndex:
+    """Builds the index in memory from the committed law texts (the public corpus is read-only)."""
+    # shortcut: re-embeds the corpus on every start (~1-2 min CPU); store vectors if starts get slow.
+    from .ingest import chunk_source, load_sources
+
+    sources = load_sources(sources_yaml)
+    repo_root = sources_yaml.resolve().parent.parent
+    chunks = [c for s in sources for c in chunk_source(s, repo_root)]
+    return InMemoryIndex(chunks, embedder, source_titles={s["id"]: s["title"] for s in sources})
 
 
 class SearchRequest(BaseModel):

@@ -41,3 +41,22 @@ def test_get_section(client):
     assert body["heading"] == "Zkušební doba"
     assert [p["paragraph"] for p in body["paragraphs"]] == ["1", "2"]
     assert client.get("/sections/cz-test/§ 999").status_code == 404
+
+
+def test_load_corpus_index_from_sources_yaml(tmp_path, embedder):
+    from pathlib import Path
+
+    from retrieval.api import load_corpus_index
+
+    raw = Path(__file__).parent / "fixtures" / "synthetic_eu_regulation.txt"
+    (tmp_path / "data").mkdir()
+    sources = tmp_path / "data" / "sources.yaml"
+    sources.write_text(
+        "sources:\n  - {id: eu-test, title: Test Reg, layout: eu_regulation, url: 'https://example.test/eu',"
+        f" licence_verified: true, raw_file: '{raw}'}}\n",
+        encoding="utf-8",
+    )
+    index = load_corpus_index(sources, embedder)
+    index.min_similarity = 0.1
+    top = index.search("right to erasure", k=1)[0]
+    assert (top.section, top.source_title) == ("Article 17", "Test Reg")

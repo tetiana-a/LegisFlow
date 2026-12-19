@@ -16,10 +16,13 @@ export type LawChunk = z.infer<typeof lawChunkSchema>;
 
 const searchResponseSchema = z.object({ found: z.boolean(), results: z.array(lawChunkSchema) });
 
-/** Calls the Python retrieval service. Returns null when it is not configured. */
+/**
+ * Hybrid search via the Python retrieval service when RETRIEVAL_URL is set,
+ * otherwise keyword (BM25) search over the bundled corpus.
+ */
 export async function searchLaw(query: string, k = 3, timeoutMs = 10_000): Promise<LawChunk[] | null> {
   const base = process.env.RETRIEVAL_URL;
-  if (!base) return null;
+  if (!base) return (await import('./lexical-search')).lexicalSearch(query, k);
   const res = await fetch(`${base.replace(/\/$/, '')}/search`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

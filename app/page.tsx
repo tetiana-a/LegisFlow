@@ -175,12 +175,13 @@ const translations: Record<Lang, Translation> = {
     guideClose: "Hide hint",
     guideShow: "Show hint",
     guide: {
-      start: "Hi! I'm Lex. Drop a contract here or paste its text on the left, and I'll check it against the law.",
-      run: "Great, the document is ready. Press the black button to start the review.",
-      loading: "Searching the law and reading your document. This takes a few seconds...",
-      high: "Look at the red cards first: those are high risks. Each one links to the law section it is based on.",
-      review: "Done! Go through the findings and open the cited sections. A qualified person should make the final call.",
-      nolaw: "I found no matching section in my law base (Czech Labour Code and GDPR), so I report no risks.",
+      start: "Hi, I’m Lex. Upload a contract or paste the text below. I’ll help you find what to review.",
+      run: "Ready when you are. Use the black button to start the review.",
+      loading: "Checking the document. My magnifying glass is on duty.",
+      high: "Start with the high-risk clauses. Compare each one with the cited source.",
+      review: "Read the findings alongside the original wording. Check any sources before deciding.",
+      nolaw: "No findings were returned. That doesn’t guarantee the contract is risk-free.",
+      error: "The check failed. Read the message below and check the file or text before retrying.",
     },
   },
   uk: {
@@ -242,12 +243,13 @@ const translations: Record<Lang, Translation> = {
     guideClose: "Сховати підказку",
     guideShow: "Показати підказку",
     guide: {
-      start: "Привіт! Я Лекс. Завантаж договір або встав текст ліворуч, і я перевірю його за законом.",
-      run: "Чудово, документ готовий. Натисни чорну кнопку, щоб почати перевірку.",
-      loading: "Шукаю в законах і читаю документ. Це займе кілька секунд...",
-      high: "Спершу подивись червоні картки: це високі ризики. Кожна має посилання на статтю закону.",
-      review: "Готово! Переглянь висновки та відкрий цитовані статті. Остаточне рішення за кваліфікованим фахівцем.",
-      nolaw: "У моїй базі законів (Трудовий кодекс ЧР і GDPR) немає відповідної статті, тому ризиків не наводжу.",
+      start: "Привіт, я Лекс. Завантажте договір або вставте текст нижче. Я підкажу, на що звернути увагу.",
+      run: "Можемо починати. Натисніть чорну кнопку для перевірки.",
+      loading: "Перевіряю документ. Лупа вже на чергуванні.",
+      high: "Почніть із пунктів високого ризику. Звірте їх із наведеними джерелами.",
+      review: "Порівняйте висновки з текстом договору. Перевірте джерела, якщо вони є.",
+      nolaw: "Зауважень немає, але ризики все одно можливі. Перечитайте договір.",
+      error: "Перевірка не вдалася. Прочитайте повідомлення нижче й перевірте файл або текст.",
     },
   },
   ru: {
@@ -307,12 +309,13 @@ const translations: Record<Lang, Translation> = {
     guideClose: "Скрыть подсказку",
     guideShow: "Показать подсказку",
     guide: {
-      start: "Привет! Я Лекс. Загрузите договор или вставьте текст слева, и я проверю его по закону.",
-      run: "Отлично, документ готов. Нажмите чёрную кнопку, чтобы начать проверку.",
-      loading: "Ищу в законах и читаю документ. Это займёт несколько секунд...",
-      high: "Сначала посмотрите красные карточки: это высокие риски. У каждой есть ссылка на статью закона.",
-      review: "Готово! Просмотрите выводы и откройте цитируемые статьи. Окончательное решение за квалифицированным специалистом.",
-      nolaw: "В моей базе законов (Трудовой кодекс ЧР и GDPR) нет подходящей статьи, поэтому риски не указаны.",
+      start: "Привет, я Лекс. Загрузите договор или вставьте текст ниже. Подскажу, на что обратить внимание.",
+      run: "Можно начинать. Нажмите чёрную кнопку для проверки.",
+      loading: "Проверяю документ. Лупа уже на дежурстве.",
+      high: "Начните с пунктов высокого риска. Сравните их с указанными источниками.",
+      review: "Сопоставьте выводы с текстом договора. Если есть ссылки, проверьте источники.",
+      nolaw: "Замечаний нет, но риски всё ещё возможны. Перечитайте договор.",
+      error: "Проверка не удалась. Прочитайте сообщение ниже и проверьте файл или текст.",
     },
   },
   de: {
@@ -372,12 +375,13 @@ const translations: Record<Lang, Translation> = {
     guideClose: "Hinweis ausblenden",
     guideShow: "Hinweis anzeigen",
     guide: {
-      start: "Hallo! Ich bin Lex. Lade links einen Vertrag hoch oder füge den Text ein, dann prüfe ich ihn anhand des Gesetzes.",
-      run: "Super, das Dokument ist bereit. Drück den schwarzen Knopf, um die Prüfung zu starten.",
-      loading: "Ich durchsuche die Gesetze und lese dein Dokument. Das dauert ein paar Sekunden...",
-      high: "Sieh dir zuerst die roten Karten an: das sind hohe Risiken. Jede verweist auf den passenden Gesetzesabschnitt.",
-      review: "Fertig! Geh die Ergebnisse durch und öffne die zitierten Abschnitte. Die letzte Entscheidung trifft eine Fachperson.",
-      nolaw: "In meiner Gesetzesbasis (tschechisches Arbeitsgesetzbuch und DSGVO) gibt es keinen passenden Abschnitt, daher keine Risiken.",
+      start: "Hallo, ich bin Lex. Lade einen Vertrag hoch oder füge unten den Text ein.",
+      run: "Bereit? Starte die Prüfung mit der schwarzen Taste.",
+      loading: "Ich prüfe das Dokument. Die Lupe hat Dienst.",
+      high: "Beginne mit den hohen Risiken und vergleiche die Klauseln mit den Quellen.",
+      review: "Vergleiche die Hinweise mit dem Vertrag und prüfe die verfügbaren Quellen.",
+      nolaw: "Keine Hinweise gefunden. Risiken sind trotzdem möglich. Lies den Vertrag noch einmal.",
+      error: "Die Prüfung ist fehlgeschlagen. Lies die Meldung unten und prüfe die Datei oder den Text.",
     },
   },
   cs: {
@@ -438,12 +442,13 @@ const translations: Record<Lang, Translation> = {
     guideClose: "Skrýt nápovědu",
     guideShow: "Zobrazit nápovědu",
     guide: {
-      start: "Ahoj! Jsem Lex. Nahraj vlevo smlouvu nebo vlož text a já ji zkontroluji podle zákona.",
-      run: "Skvělé, dokument je připraven. Stiskni černé tlačítko a spusť kontrolu.",
-      loading: "Hledám v předpisech a čtu dokument. Bude to trvat pár sekund...",
-      high: "Nejdřív se podívej na červené karty: to jsou vysoká rizika. Každá odkazuje na ustanovení zákona.",
-      review: "Hotovo! Projdi zjištění a otevři citovaná ustanovení. Konečné slovo má kvalifikovaný odborník.",
-      nolaw: "V mé databázi předpisů (zákoník práce a GDPR) není odpovídající ustanovení, proto neuvádím žádná rizika.",
+      start: "Ahoj, jsem Lex. Nahraj smlouvu nebo vlož text níže. Ukážu ti, na co se zaměřit.",
+      run: "Černým tlačítkem spustíš kontrolu.",
+      loading: "Kontroluji dokument. Lupa už má službu.",
+      high: "Začni u ustanovení s vysokým rizikem a porovnej je s uvedenými zdroji.",
+      review: "Porovnej zjištění s textem smlouvy a ověř dostupné zdroje.",
+      nolaw: "Bez připomínek. Rizika přesto mohou existovat. Přečti si smlouvu znovu.",
+      error: "Kontrola se nezdařila. Přečti si zprávu níže a zkontroluj soubor nebo text.",
     },
   },
 };
@@ -506,7 +511,9 @@ export default function Page() {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const guideStep: GuideStep = loading
+  const guideStep: GuideStep = errorText
+    ? "error"
+    : loading
     ? "loading"
     : analysis
       ? analysis.risks.some((r) => r.severity === "High") // the "high" hint promises law citations
@@ -657,7 +664,10 @@ export default function Page() {
               </h2>
             </div>
 
+            <GuideMascot lang={lang} step={guideStep} hints={t.guide} name={t.guideName} closeLabel={t.guideClose} showLabel={t.guideShow} />
+
             <input
+              disabled={loading}
               ref={fileInputRef}
               type="file"
               accept=".pdf,.doc,.docx,.txt"
@@ -667,6 +677,7 @@ export default function Page() {
 
             <button
               type="button"
+              disabled={loading}
               onClick={handlePickFile}
               className="group mb-4 flex w-full flex-col items-center justify-center rounded-[26px] border border-dashed border-zinc-300 bg-zinc-50 px-5 py-10 text-center transition hover:border-zinc-400 hover:bg-white"
             >
@@ -694,13 +705,20 @@ export default function Page() {
             </div>
 
             <textarea
+              id="guide-text"
+              disabled={loading}
               value={noteText}
-              onChange={(e) => setNoteText(e.target.value)}
+              onChange={(e) => {
+                setNoteText(e.target.value);
+                setAnalysis(null);
+                setErrorText("");
+              }}
               placeholder={t.optionalTextPlaceholder}
               className="min-h-[160px] w-full rounded-[22px] border border-zinc-200 bg-white p-4 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-400"
             />
 
             <button
+              id="guide-run"
               onClick={handleAnalyze}
               disabled={loading || (!selectedFile && !noteText.trim())}
               className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-[22px] bg-black px-5 py-3.5 text-sm font-medium text-white shadow-[0_12px_30px_rgba(0,0,0,0.18)] transition duration-300 hover:-translate-y-0.5 hover:bg-zinc-800 hover:shadow-[0_18px_34px_rgba(0,0,0,0.22)] disabled:cursor-not-allowed disabled:opacity-50"
@@ -719,7 +737,7 @@ export default function Page() {
             </button>
 
             {errorText && (
-              <div className="mt-4 rounded-[20px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div id="guide-error" tabIndex={-1} className="mt-4 rounded-[20px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                 {errorText}
               </div>
             )}
@@ -821,6 +839,8 @@ export default function Page() {
                   {analysis.risks.length > 0 ? (
                     analysis.risks.map((risk, idx) => (
                       <motion.div
+                        data-guide-risk={risk.severity}
+                        tabIndex={-1}
                         key={`${risk.reason}-${idx}`}
                         initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -881,7 +901,7 @@ export default function Page() {
 
                 {analysis.observations.length > 0 && (
                   <section aria-labelledby="observations-heading" className="rounded-[24px] border border-zinc-200/90 bg-white/70 p-4">
-                    <h3 id="observations-heading" className="mb-1 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.24em] text-zinc-500">
+                    <h3 tabIndex={-1} id="observations-heading" className="mb-1 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.24em] text-zinc-500">
                       <Eye className="h-4 w-4" aria-hidden="true" />
                       {t.observations}
                     </h3>
@@ -965,7 +985,6 @@ export default function Page() {
           </div>
         </motion.section>
       </motion.main>
-      <GuideMascot step={guideStep} hints={t.guide} name={t.guideName} closeLabel={t.guideClose} showLabel={t.guideShow} />
     </div>
     </MotionConfig>
   );

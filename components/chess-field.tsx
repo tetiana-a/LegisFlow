@@ -21,7 +21,7 @@ export function ChessField({ header = false }: { header?: boolean }) {
           x={header ? -12 : 0}
           y={header ? 0 : -20}
         >
-          <g fill="#205348" fillOpacity={header ? 0.033 : 0.045}>
+          <g fill="#205348" fillOpacity={header ? 0.022 : 0.029}>
             {Array.from({ length: 16 }, (_, i) => (
               <rect
                 key={i}
@@ -32,7 +32,7 @@ export function ChessField({ header = false }: { header?: boolean }) {
               />
             ))}
           </g>
-          <g fill="#164438" fillOpacity={header ? 0.085 : 0.087}>
+          <g fill="#164438" fillOpacity={header ? 0.052 : 0.049}>
             {[
               [0, 0, "M19 11h6v6h4v-6h6v6h4v-6h6v12l-5 5v15H24V28l-5-5Z"],
               [
@@ -61,8 +61,16 @@ export function ChessField({ header = false }: { header?: boolean }) {
                 key={i}
                 transform={`translate(${Number(x) * 64 + 9.6} ${Number(y) * 64 + 9.6}) ${header ? "scale(.7)" : "translate(7 7) scale(.48)"}`}
               >
-                <path d={String(d)} fillRule="evenodd" />
-                <path d="M19 46H45L49 53H15Z" />
+                <g
+                  className="lex-chess-piece"
+                  style={{
+                    animationDelay: `-${i * 3.7 + (header ? 2 : 0)}s`,
+                    animationDuration: `${18 + (i % 3) * 3}s`,
+                  }}
+                >
+                  <path d={String(d)} fillRule="evenodd" />
+                  <path d="M19 46H45L49 53H15Z" />
+                </g>
               </g>
             ))}
           </g>

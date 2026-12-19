@@ -1,6 +1,6 @@
 """Run data/sample_questions.yaml against a running retrieval service and print the citations.
 
-    python -m retrieval.sample_queries --url http://localhost:8000 --questions ../../data/sample_questions.yaml
+python -m retrieval.sample_queries --questions ../../data/sample_questions.yaml
 """
 
 import argparse

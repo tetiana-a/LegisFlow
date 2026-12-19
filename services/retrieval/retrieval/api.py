@@ -40,19 +40,35 @@ def get_index() -> Index:
     if dsn := os.environ.get("DATABASE_URL"):
         return PostgresIndex(dsn, FastEmbedEmbedder())
     if sources := os.environ.get("CORPUS_SOURCES"):
-        return load_corpus_index(Path(sources), FastEmbedEmbedder())
+        vectors = os.environ.get("CORPUS_VECTORS")
+        return load_corpus_index(Path(sources), FastEmbedEmbedder(), Path(vectors) if vectors else None)
     raise RuntimeError("Set DATABASE_URL or CORPUS_SOURCES")
 
 
-def load_corpus_index(sources_yaml: Path, embedder: Embedder) -> InMemoryIndex:
-    """Builds the index in memory from the committed law texts (the public corpus is read-only)."""
-    # shortcut: re-embeds the corpus on every start (~1-2 min CPU); store vectors if starts get slow.
+def load_corpus_index(
+    sources_yaml: Path, embedder: Embedder, vectors_path: Path | None = None
+) -> InMemoryIndex:
+    """Builds the index in memory from the committed law texts (the public corpus is read-only).
+
+    With vectors_path, chunk vectors are read from that .npy file, or computed once and written
+    there, so a small free host does not re-embed the corpus on every start.
+    """
+    import numpy as np
+
     from .ingest import chunk_source, load_sources
 
     sources = load_sources(sources_yaml)
     repo_root = sources_yaml.resolve().parent.parent
     chunks = [c for s in sources for c in chunk_source(s, repo_root)]
-    return InMemoryIndex(chunks, embedder, source_titles={s["id"]: s["title"] for s in sources})
+    vectors = None
+    if vectors_path and vectors_path.exists():
+        vectors = np.load(vectors_path).tolist()
+    index = InMemoryIndex(
+        chunks, embedder, source_titles={s["id"]: s["title"] for s in sources}, vectors=vectors
+    )
+    if vectors_path and vectors is None:
+        np.save(vectors_path, np.asarray(index.vectors, dtype=np.float32))
+    return index
 
 
 class SearchRequest(BaseModel):

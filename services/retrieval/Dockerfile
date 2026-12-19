@@ -7,6 +7,8 @@ WORKDIR /srv
 ENV PYTHONUNBUFFERED=1 \
     FASTEMBED_CACHE_PATH=/srv/models \
     CORPUS_SOURCES=/srv/data/sources.yaml \
+    CORPUS_VECTORS=/srv/data/vectors.npy \
+    OMP_NUM_THREADS=1 \
     WARM_INDEX=1 \
     PORT=7860
 
@@ -18,6 +20,10 @@ RUN pip install --no-cache-dir ./services/retrieval \
 
 COPY data/sources.yaml data/sources.yaml
 COPY data/raw data/raw
+# Embed the corpus at build time: free hosts have ~0.1 CPU, too slow to embed on every start.
+RUN python -c "import os; from pathlib import Path; from retrieval.api import load_corpus_index; \
+from retrieval.embeddings import FastEmbedEmbedder; \
+load_corpus_index(Path(os.environ['CORPUS_SOURCES']), FastEmbedEmbedder(), Path(os.environ['CORPUS_VECTORS']))"
 
 USER app
 EXPOSE 7860

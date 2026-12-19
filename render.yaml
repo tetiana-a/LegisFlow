@@ -1,0 +1,16 @@
+# Render Blueprint: the retrieval service on Render's free plan (no credit card).
+# Render rebuilds it on every push to main. Free instances sleep after 15 minutes idle.
+services:
+  - type: web
+    name: legisflow-retrieval
+    runtime: docker
+    plan: free
+    dockerfilePath: ./services/retrieval/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - services/retrieval/**
+        - data/**
+        - render.yaml

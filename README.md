@@ -130,20 +130,20 @@ cd services/retrieval && pip install -e '.[dev]' && ruff check . && pytest -q
 ## Deployment
 
 - **Web app:** Vercel, deployed from `main`. Needs `OPENAI_API_KEY`, `OPENAI_MODEL` and `RETRIEVAL_URL`.
-- **Retrieval service:** Hugging Face Spaces (Docker, free CPU tier), deployed by
-  `.github/workflows/deploy-retrieval.yml` on every push to `main` that touches the service or
-  `data/`. The demo keeps the public law corpus in memory (`CORPUS_SOURCES`), so it needs no
-  database; it re-embeds the corpus on start (about 1-2 minutes). The Postgres/Supabase backend
-  (`DATABASE_URL`) stays available for accounts and saved analyses later.
-- Setup: add a Hugging Face write token as the GitHub secret `HF_TOKEN` and the Space id
-  (`username/legisflow-retrieval`) as the GitHub variable `HF_SPACE`.
+- **Retrieval service:** Render free web service (Docker, 512 MB RAM, no credit card), defined in
+  `render.yaml` and rebuilt by Render on every push to `main` that touches the service or `data/`.
+  The public law corpus is kept in memory (`CORPUS_SOURCES`) and embedded once at image build time
+  (`CORPUS_VECTORS`), so it needs no database. Free instances sleep after 15 minutes without
+  traffic; the first request after that waits for the service to wake up. The Postgres/Supabase
+  backend (`DATABASE_URL`) stays available for accounts and saved analyses later.
+- Hugging Face Spaces was tried first, but Docker Spaces now need a paid plan for new accounts.
 
 ## Roadmap
 
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Tests, CI, security policy, honest README | Done |
-| 1 | Law corpus (Czech Labour Code, GDPR) with legal-structure chunking, hybrid search (pgvector + full-text), cited answers | In progress: corpus ingested locally, PR in review |
+| 1 | Law corpus (Czech Labour Code, GDPR) with legal-structure chunking, hybrid search (pgvector + full-text), cited answers | Done (cloud deploy in progress) |
 | 2 | Bounded agent loop with `search_law`, `get_section`, `check_clause`, `summarize_risks` | Planned |
 | 3 | Python MCP server exposing read-only law search | Planned |
 | 4 | Golden eval set and metrics (recall@k, citation accuracy, faithfulness, refusal, injection resistance) gating CI | Planned |

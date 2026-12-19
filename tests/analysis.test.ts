@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+import { buildLawQueries, collectCitations, formatLawContext, keepSupportedRisks, type Findings } from '@/lib/analysis';
+import type { LawChunk } from '@/lib/retrieval';
+
+const chunk = (id: string, score: number, extra: Partial<LawChunk> = {}): LawChunk => ({
+  chunk_id: id,
+  source: 'cz-labour-code',
+  source_title: 'Zákoník práce',
+  section: '§ 35',
+  paragraph: '1',
+  heading: 'Zkušební doba',
+  text: 'text',
+  url: 'https://www.e-sbirka.gov.cz/sb/2006/262',
+  score,
+  similarity: 0.5,
+  ...extra,
+});
+
+describe('buildLawQueries', () => {
+  it('caps the number of queries', () => {
+    expect(buildLawQueries('word '.repeat(5000))).toHaveLength(8);
+  });
+});
+
+describe('collectCitations', () => {
+  it('dedupes by chunk, keeps the best score and numbers by rank', () => {
+    const c = collectCitations([[chunk('a', 0.01), chunk('b', 0.03)], [chunk('a', 0.05)]]);
+    expect(c.map((x) => [x.id, x.chunk_id, x.score])).toEqual([
+      ['C1', 'a', 0.05],
+      ['C2', 'b', 0.03],
+    ]);
+  });
+});
+
+describe('formatLawContext', () => {
+  it('says explicitly when nothing was found', () => {
+    expect(formatLawContext([])).toMatch(/NO RELEVANT LAW/);
+  });
+  it('labels each section with its id and citation', () => {
+    expect(formatLawContext(collectCitations([[chunk('a', 1)]]))).toContain('[C1] Zákoník práce, § 35 (1) — Zkušební doba');
+  });
+});
+
+describe('keepSupportedRisks', () => {
+  const findings: Findings = {
+    documentType: 'Employment contract',
+    summary: '',
+    noRelevantLaw: false,
+    risks: [
+      { clause: 'a', reason: 'r', severity: 'High', suggestion: 's', citations: ['C1', 'C9'] },
+      { clause: 'b', reason: 'r', severity: 'Low', suggestion: 's', citations: ['C7'] },
+      { clause: 'c', reason: 'r', severity: 'Low', suggestion: 's', citations: [] },
+    ],
+  };
+
+  it('drops risks without a retrieved citation and strips unknown ids', () => {
+    const { risks, dropped } = keepSupportedRisks(findings, collectCitations([[chunk('a', 1)]]));
+    expect(risks).toHaveLength(1);
+    expect(risks[0].citations).toEqual(['C1']);
+    expect(dropped).toBe(2);
+  });
+
+  it('drops everything when retrieval found nothing', () => {
+    expect(keepSupportedRisks(findings, []).risks).toEqual([]);
+  });
+});

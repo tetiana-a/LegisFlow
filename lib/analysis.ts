@@ -79,6 +79,28 @@ export function keepSupportedRisks(findings: Findings, citations: Citation[]) {
   return { risks, dropped: findings.risks.length - risks.length };
 }
 
+const comparable = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[“”„«»"]/g, '"')
+    .replace(/[‘’‚']/g, "'")
+    .replace(/\s+/g, ' ')
+    .replace(/^["'\s]+|["'.…\s]+$/g, '')
+    .trim();
+
+/**
+ * check_clause: a risk must quote the document. Keeps risks whose clause appears in the text
+ * (ignoring case, quotes and spacing), or whose first 40 characters do when the model trimmed it.
+ */
+export function checkClauses<R extends { clause: string }>(risks: R[], document: string) {
+  const doc = comparable(document);
+  const kept = risks.filter((r) => {
+    const clause = comparable(r.clause);
+    return clause.length > 0 && (doc.includes(clause) || (clause.length >= 40 && doc.includes(clause.slice(0, 40))));
+  });
+  return { risks: kept, dropped: risks.length - kept.length };
+}
+
 export const OUTPUT_LANGUAGES = { en: 'English', uk: 'Ukrainian', ru: 'Russian', de: 'German', cs: 'Czech' } as const;
 
 /** Output-language rule for the prompt; unknown codes fall back to English (the code comes from the client). */

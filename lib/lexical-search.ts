@@ -62,9 +62,21 @@ export class BM25Index {
   }
 }
 
+let corpus: Promise<CorpusChunk[]> | undefined;
 let index: Promise<BM25Index> | undefined;
+const loadCorpus = () => (corpus ??= import('@/data/chunks.json').then((m) => m.default as CorpusChunk[]));
 
 export function lexicalSearch(query: string, k = 3): Promise<LawChunk[]> {
-  index ??= import('@/data/chunks.json').then((m) => new BM25Index(m.default as CorpusChunk[]));
+  index ??= loadCorpus().then((chunks) => new BM25Index(chunks));
   return index.then((ix) => ix.search(query, k));
+}
+
+/** Paragraphs of one section in corpus order. */
+export async function lexicalSection(source: string, section: string): Promise<LawChunk[]> {
+  return (await loadCorpus())
+    .filter((c) => c.source === source && c.section === section)
+    .map(({ search_text: _unused, ...c }) => {
+      void _unused;
+      return { ...c, score: 0, similarity: 0 };
+    });
 }

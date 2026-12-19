@@ -1,11 +1,12 @@
 import mammoth from 'mammoth';
 import pdfParse from 'pdf-parse';
+import { MAX_PDF_PAGES } from './upload';
 
 export async function extractDocumentText(fileName: string, bytes: Buffer): Promise<string> {
   const lower = fileName.toLowerCase();
 
   if (lower.endsWith('.pdf')) {
-    const result = await pdfParse(bytes);
+    const result = await pdfParse(bytes, { max: MAX_PDF_PAGES });
     return normalizeText(result.text);
   }
 

@@ -1,0 +1,662 @@
+{
+ "overall": {
+  "recall@1": 0.729,
+  "recall@3": 0.812,
+  "recall@5": 0.833,
+  "mrr": 0.769
+ },
+ "by_language": {
+  "cs": {
+   "n": 26,
+   "recall@1": 0.731,
+   "recall@3": 0.885,
+   "recall@5": 0.923,
+   "mrr": 0.804
+  },
+  "cs→en": {
+   "n": 2,
+   "recall@1": 0.0,
+   "recall@3": 0.0,
+   "recall@5": 0.0,
+   "mrr": 0.0
+  },
+  "en": {
+   "n": 16,
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  "en→cs": {
+   "n": 4,
+   "recall@1": 0.0,
+   "recall@3": 0.0,
+   "recall@5": 0.0,
+   "mrr": 0.0
+  }
+ },
+ "cases": [
+  {
+   "id": "cz-probation-1",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 35",
+    "cz-labour-code:§ 72",
+    "cz-labour-code:§ 48"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "cz-probation-2",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 35",
+    "cz-labour-code:§ 72",
+    "cz-labour-code:§ 334"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "cz-fixed-term",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 39",
+    "cz-labour-code:§ 35",
+    "cz-labour-code:§ 26"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "cz-contract-content",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 34",
+    "cz-labour-code:§ 308",
+    "cz-labour-code:§ 36"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "cz-termination-ways",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 87a",
+    "cz-labour-code:§ 317a",
+    "cz-labour-code:§ 72"
+   ],
+   "recall@1": 0.0,
+   "recall@3": 0.0,
+   "recall@5": 0.0,
+   "mrr": 0.0
+  },
+  {
+   "id": "cz-agreement",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 48",
+    "cz-labour-code:§ 67",
+    "cz-labour-code:§ 72"
+   ],
+   "recall@1": 0.0,
+   "recall@3": 0.0,
+   "recall@5": 0.0,
+   "mrr": 0.0
+  },
+  {
+   "id": "cz-notice-written",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 50",
+    "cz-labour-code:§ 87a",
+    "cz-labour-code:§ 43a"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "cz-notice-period",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 51",
+    "cz-labour-code:§ 79a",
+    "cz-labour-code:§ 53"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "cz-notice-grounds",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 50",
+    "cz-labour-code:§ 57",
+    "cz-labour-code:§ 51a"
+   ],
+   "recall@1": 0.0,
+   "recall@3": 0.0,
+   "recall@5": 1.0,
+   "mrr": 0.25
+  },
+  {
+   "id": "cz-immediate-employer",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 58",
+    "cz-labour-code:§ 55",
+    "cz-labour-code:§ 56"
+   ],
+   "recall@1": 0.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 0.5
+  },
+  {
+   "id": "cz-immediate-employee",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 56",
+    "cz-labour-code:§ 59",
+    "cz-labour-code:§ 77"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "cz-severance",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 67",
+    "cz-labour-code:§ 57",
+    "cz-labour-code:§ 73a"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "cz-dpp",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 75",
+    "cz-labour-code:§ 76",
+    "cz-labour-code:§ 77"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "cz-dpc",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 76",
+    "cz-labour-code:§ 35",
+    "cz-labour-code:§ 212"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "cz-weekly-hours",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 79",
+    "cz-labour-code:§ 79a",
+    "cz-labour-code:§ 111"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "cz-break",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 88",
+    "cz-labour-code:§ 89",
+    "cz-labour-code:§ 300"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "cz-daily-rest",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 90",
+    "cz-labour-code:§ 92",
+    "cz-labour-code:§ 90b"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "cz-overtime",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 93",
+    "cz-labour-code:§ 114",
+    "cz-labour-code:§ 91"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "cz-overtime-pay",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 114",
+    "cz-labour-code:§ 127",
+    "cz-labour-code:§ 111"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "cz-minimum-wage",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 111",
+    "cz-labour-code:§ 116",
+    "cz-labour-code:§ 117"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "cz-pay-due",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 190a",
+    "cz-labour-code:§ 141",
+    "cz-labour-code:§ 143"
+   ],
+   "recall@1": 0.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 0.5
+  },
+  {
+   "id": "cz-vacation",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 212",
+    "cz-labour-code:§ 213",
+    "cz-labour-code:§ 223"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "cz-noncompete",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 310",
+    "cz-labour-code:§ 311",
+    "cz-labour-code:§ 271b"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "cz-remote",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 190a",
+    "cz-labour-code:§ 348",
+    "cz-labour-code:§ 317"
+   ],
+   "recall@1": 0.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 0.3333333333333333
+  },
+  {
+   "id": "cz-damage-cap",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 258",
+    "cz-labour-code:§ 271h",
+    "cz-labour-code:§ 257"
+   ],
+   "recall@1": 0.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 0.3333333333333333
+  },
+  {
+   "id": "cz-maternity",
+   "lang": "cs",
+   "top3": [
+    "cz-labour-code:§ 195",
+    "cz-labour-code:§ 197",
+    "cz-labour-code:§ 198"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "x-en-probation",
+   "lang": "en→cs",
+   "top3": [
+    "eu-gdpr:Article 89",
+    "eu-gdpr:Article 64",
+    "eu-gdpr:Article 92"
+   ],
+   "recall@1": 0.0,
+   "recall@3": 0.0,
+   "recall@5": 0.0,
+   "mrr": 0.0
+  },
+  {
+   "id": "x-en-noncompete",
+   "lang": "en→cs",
+   "top3": [
+    "eu-gdpr:Article 88",
+    "eu-gdpr:Article 54",
+    "eu-gdpr:Article 79"
+   ],
+   "recall@1": 0.0,
+   "recall@3": 0.0,
+   "recall@5": 0.0,
+   "mrr": 0.0
+  },
+  {
+   "id": "x-en-notice",
+   "lang": "en→cs",
+   "top3": [
+    "eu-gdpr:Article 88",
+    "eu-gdpr:Article 54",
+    "eu-gdpr:Article 92"
+   ],
+   "recall@1": 0.0,
+   "recall@3": 0.0,
+   "recall@5": 0.0,
+   "mrr": 0.0
+  },
+  {
+   "id": "x-en-overtime-pay",
+   "lang": "en→cs",
+   "top3": [],
+   "recall@1": 0.0,
+   "recall@3": 0.0,
+   "recall@5": 0.0,
+   "mrr": 0.0
+  },
+  {
+   "id": "gdpr-principles",
+   "lang": "en",
+   "top3": [
+    "eu-gdpr:Article 5",
+    "eu-gdpr:Article 9",
+    "eu-gdpr:Article 6"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "gdpr-lawful",
+   "lang": "en",
+   "top3": [
+    "eu-gdpr:Article 6",
+    "eu-gdpr:Article 8",
+    "eu-gdpr:Article 14"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "gdpr-consent",
+   "lang": "en",
+   "top3": [
+    "eu-gdpr:Article 7",
+    "eu-gdpr:Article 8",
+    "eu-gdpr:Article 83"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "gdpr-health",
+   "lang": "en",
+   "top3": [
+    "eu-gdpr:Article 9",
+    "eu-gdpr:Article 30",
+    "eu-gdpr:Article 27"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "gdpr-access",
+   "lang": "en",
+   "top3": [
+    "eu-gdpr:Article 15",
+    "eu-gdpr:Article 16",
+    "eu-gdpr:Article 17"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "gdpr-erasure",
+   "lang": "en",
+   "top3": [
+    "eu-gdpr:Article 17",
+    "eu-gdpr:Article 20",
+    "eu-gdpr:Article 18"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "gdpr-portability",
+   "lang": "en",
+   "top3": [
+    "eu-gdpr:Article 20",
+    "eu-gdpr:Article 13",
+    "eu-gdpr:Article 14"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "gdpr-automated",
+   "lang": "en",
+   "top3": [
+    "eu-gdpr:Article 22",
+    "eu-gdpr:Article 21",
+    "eu-gdpr:Article 15"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "gdpr-processor",
+   "lang": "en",
+   "top3": [
+    "eu-gdpr:Article 28",
+    "eu-gdpr:Article 37",
+    "eu-gdpr:Article 30"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "gdpr-security",
+   "lang": "en",
+   "top3": [
+    "eu-gdpr:Article 32",
+    "eu-gdpr:Article 35",
+    "eu-gdpr:Article 10"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "gdpr-breach-authority",
+   "lang": "en",
+   "top3": [
+    "eu-gdpr:Article 33",
+    "eu-gdpr:Article 34",
+    "eu-gdpr:Article 36"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "gdpr-dpia",
+   "lang": "en",
+   "top3": [
+    "eu-gdpr:Article 35",
+    "eu-gdpr:Article 36",
+    "eu-gdpr:Article 39"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "gdpr-dpo",
+   "lang": "en",
+   "top3": [
+    "eu-gdpr:Article 37",
+    "eu-gdpr:Article 38",
+    "eu-gdpr:Article 39"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "gdpr-fines",
+   "lang": "en",
+   "top3": [
+    "eu-gdpr:Article 83",
+    "eu-gdpr:Article 84",
+    "eu-gdpr:Article 77"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "gdpr-transfers",
+   "lang": "en",
+   "top3": [
+    "eu-gdpr:Article 46",
+    "eu-gdpr:Article 45",
+    "eu-gdpr:Article 44"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "gdpr-notice",
+   "lang": "en",
+   "top3": [
+    "eu-gdpr:Article 13",
+    "eu-gdpr:Article 14",
+    "eu-gdpr:Article 12"
+   ],
+   "recall@1": 1.0,
+   "recall@3": 1.0,
+   "recall@5": 1.0,
+   "mrr": 1.0
+  },
+  {
+   "id": "x-cs-erasure",
+   "lang": "cs→en",
+   "top3": [
+    "cz-labour-code:§ 137",
+    "cz-labour-code:§ 312",
+    "cz-labour-code:§ 211"
+   ],
+   "recall@1": 0.0,
+   "recall@3": 0.0,
+   "recall@5": 0.0,
+   "mrr": 0.0
+  },
+  {
+   "id": "x-cs-breach",
+   "lang": "cs→en",
+   "top3": [
+    "cz-labour-code:§ 312",
+    "cz-labour-code:§ 137",
+    "cz-labour-code:§ 85"
+   ],
+   "recall@1": 0.0,
+   "recall@3": 0.0,
+   "recall@5": 0.0,
+   "mrr": 0.0
+  }
+ ],
+ "run_at": "2026-12-19",
+ "search": "BM25 over data/chunks.json (same as the live demo)"
+}

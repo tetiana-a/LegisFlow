@@ -48,6 +48,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e '.[dev]'
-      - run: ruff check .
-      - run: ruff format --check .
+      - run: ruff check . ../../evals
+      - run: ruff format --check . ../../evals
       - run: pytest -q
+      - name: Retrieval eval (fails below evals/thresholds.yaml)
+        run: python ../../evals/run_retrieval.py --check

@@ -33,8 +33,46 @@ This README only describes what exists in the code today; anything else is marke
   (AI SDK `generateObject` + Zod). Any risk that does not cite a retrieved section is
   dropped in code, not just by prompt. If nothing relevant is found, no risks are reported
   and the UI says so.
+- **Agent research step** (`lib/agent.ts`). Before the review, a bounded tool-calling loop
+  (AI SDK `generateText`, at most 4 steps, 25 s) lets the model call `search_law` for clauses
+  the first pass found nothing for, and `get_section` to read a whole section. Every section
+  it sees joins the citation pool with an id it can cite. If the loop fails, the review runs
+  on the first-pass sections. The steps (tool, input, results, time) are returned and shown
+  in the UI under "Agent research steps".
+- **check_clause.** A risk whose quoted clause does not appear in the document (ignoring case,
+  quotes and spacing) is dropped in code, like a risk without a valid citation.
 - The UI shows citation chips on each finding and a citations panel linking to the official
   text. All document text and model output is HTML-escaped (`lib/highlight.ts`).
+- **MCP server** (`services/retrieval/retrieval/mcp_server.py`): read-only `search_law` and
+  `get_section` for Claude Desktop or any MCP client. See [docs/mcp.md](docs/mcp.md).
+- **Upload limits** (`lib/upload.ts`): file size (`MAX_FILE_SIZE_MB`, default 10), type checked
+  by extension *and* first bytes, PDF page limit (50), text limit (120,000 characters), a 20 s
+  parsing timeout, a per-IP rate limit, generic error messages and security headers.
+
+### Evals
+
+Run with `python evals/run_retrieval.py` (from `services/retrieval` after `pip install -e .`).
+
+**Retrieval** — 48 hand-labelled questions (`evals/retrieval.jsonl`), keyword search as in the
+live demo, run 2026-12-19. CI fails if a metric drops below `evals/thresholds.yaml`.
+
+| Questions | n | recall@1 | recall@3 | recall@5 | MRR |
+|---|---|---|---|---|---|
+| all | 48 | 0.73 | 0.81 | 0.83 | 0.77 |
+| Czech questions, Labour Code | 26 | 0.73 | 0.89 | 0.92 | 0.80 |
+| English questions, GDPR | 16 | 1.00 | 1.00 | 1.00 | 1.00 |
+| English questions, Czech law | 4 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Czech questions, GDPR | 2 | 0.00 | 0.00 | 0.00 | 0.00 |
+
+What this shows: keyword search does not cross languages at all, which is why the agent is told
+to search in the law's language. The GDPR questions were written with words close to the article
+titles, so 1.00 there is optimistic. The labels were written by the author, not a lawyer.
+
+**Answers** — 12 short documents (`evals/answers.jsonl`): 8 with a known risk, 2 with nothing
+legal in them, 2 with a prompt injection. `python evals/run_answers.py --url <deployed app>`
+(or the manual "Answer evals" workflow) checks, without an LLM judge: citation validity, that
+quoted clauses are verbatim, that the expected section is cited, that harmless documents get
+no risks, and that injected instructions are not obeyed.
 
 ### How retrieval is tested
 
@@ -88,16 +126,18 @@ These are true of the current code:
   match: a question worded differently from the law can miss the right section, and any shared
   word counts as a hit, so there is no "nothing relevant found" threshold in this mode.
 - **Not yet deployed to Supabase.** Ingestion has been run against a local Postgres only.
-- **No evals.** Retrieval and answer quality have not been measured. The similarity
-  threshold (0.35) is a hand-picked starting value to be tuned in Phase 4. There are no
-  accuracy numbers.
-- **No agent, no MCP.** One retrieval step and one LLM call; the agent loop is Phase 2.
-- **Only the first 8 passages (~800 characters each) of a document are used as search
-  queries.** Long documents are still sent whole to the model.
-- **Upload hardening is missing:** `MAX_FILE_SIZE_MB` is not enforced yet, there is no
-  MIME / magic-byte check, page limit, parsing timeout or rate limiting.
-- **Prompt-injection defence is prompt-level only** (document wrapped and marked as
-  untrusted; unsupported findings dropped in code). It is not yet measured.
+- **Evals are small.** 48 retrieval questions and 12 answer cases, labelled by the author. The
+  hybrid (vector) search and the similarity threshold (0.35) are not evaluated yet; only the
+  keyword search the demo uses is. Answer evals need a deployed app and spend its model quota,
+  so they run by hand, not on every commit.
+- **The agent adds a model call.** On the free Gemini tier this makes a review slower and uses
+  more quota; it can run out under load (the review then fails with a generic error).
+- **The rate limit is per server instance** (in memory), so it slows abuse rather than stopping
+  it. A shared store is needed before paid use.
+- **No Content-Security-Policy yet** (other security headers are set).
+- **Prompt-injection defence:** the document is marked as untrusted, tools are read-only, and
+  findings without a citation or a verbatim quote are dropped in code. Two injection cases are in
+  the answer evals; that is a smoke test, not proof of resistance.
 - **No auth and no deployment.** The Supabase schema (with Row Level Security and
   `organization_id` on tenant data) exists as a migration but is not deployed.
 
@@ -166,10 +206,10 @@ cd services/retrieval && pip install -e '.[dev]' && ruff check . && pytest -q
 |---|---|---|
 | 0 | Tests, CI, security policy, honest README | Done |
 | 1 | Law corpus (Czech Labour Code, GDPR) with legal-structure chunking, hybrid search (pgvector + full-text), cited answers | Done (cloud deploy in progress) |
-| 2 | Bounded agent loop with `search_law`, `get_section`, `check_clause`, `summarize_risks` | Planned |
-| 3 | Python MCP server exposing read-only law search | Planned |
-| 4 | Golden eval set and metrics (recall@k, citation accuracy, faithfulness, refusal, injection resistance) gating CI | Planned |
-| 5 | Upload and API hardening, GDPR, two-pane review UI, deployment | Planned |
+| 2 | Bounded agent loop with `search_law`, `get_section`; `check_clause` verification in code | Done |
+| 3 | Python MCP server exposing read-only law search | Done (local, stdio) |
+| 4 | Golden eval sets: retrieval metrics gating CI; deterministic answer evals (citations, verbatim quotes, refusal, injection) | Done (small sets) |
+| 5 | Upload and API hardening | Done; still open: shared rate limit, CSP, auth, Supabase deploy |
 
 ## Security
 

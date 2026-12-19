@@ -35,4 +35,6 @@ def test_sources_yaml_records_url_version_and_licence_fields():
             "layout",
             "raw_file",
         } <= s.keys()
-        assert s["url"].startswith(("https://eur-lex.europa.eu/", "https://www.e-sbirka.gov.cz/"))
+        assert s["url"].startswith(
+            ("https://eur-lex.europa.eu/", "https://e-sbirka.gov.cz/", "https://www.e-sbirka.gov.cz/")
+        )

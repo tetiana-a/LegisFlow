@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MotionConfig, motion } from "framer-motion";
 import { buildHighlightedHtml, escapeHtml } from "@/lib/highlight";
+import { GuideMascot, type GuideStep } from "@/components/guide-mascot";
 import {
   AlertTriangle,
   BookOpen,
@@ -66,6 +67,10 @@ type Translation = {
   retrievalOff: string;
   disclaimer: string;
   riskProfile: string;
+  guideName: string;
+  guideClose: string;
+  guideShow: string;
+  guide: Record<GuideStep, string>;
 };
 
 type RiskItem = {
@@ -147,6 +152,17 @@ const translations: Record<Lang, Translation> = {
     retrievalOff: "Law search is not connected; findings cannot be cited and are hidden.",
     disclaimer: "LegisFlow highlights possible risks for review by a qualified person. It does not give legal advice.",
     riskProfile: "RISK PROFILE",
+    guideName: "Officer Lex",
+    guideClose: "Hide hint",
+    guideShow: "Show hint",
+    guide: {
+      start: "Hi! I'm Lex. Drop a contract here or paste its text on the left, and I'll check it against the law.",
+      run: "Great, the document is ready. Press the black button to start the review.",
+      loading: "Searching the law and reading your document. This takes a few seconds...",
+      high: "Look at the red cards first: those are high risks. Each one links to the law section it is based on.",
+      review: "Done! Go through the findings and open the cited sections. A qualified person should make the final call.",
+      nolaw: "I found no matching section in my law base (Czech Labour Code and GDPR), so I report no risks.",
+    },
   },
   uk: {
     badge: "LEGAL AI WORKSPACE",
@@ -199,6 +215,17 @@ const translations: Record<Lang, Translation> = {
     retrievalOff: "Пошук законів не підключено; висновки без цитат приховано.",
     disclaimer: "LegisFlow виділяє можливі ризики для перевірки кваліфікованою особою. Це не юридична консультація.",
     riskProfile: "ПРОФІЛЬ РИЗИКІВ",
+    guideName: "Офіцер Лекс",
+    guideClose: "Сховати підказку",
+    guideShow: "Показати підказку",
+    guide: {
+      start: "Привіт! Я Лекс. Завантаж договір або встав текст ліворуч, і я перевірю його за законом.",
+      run: "Чудово, документ готовий. Натисни чорну кнопку, щоб почати перевірку.",
+      loading: "Шукаю в законах і читаю документ. Це займе кілька секунд...",
+      high: "Спершу подивись червоні картки: це високі ризики. Кожна має посилання на статтю закону.",
+      review: "Готово! Переглянь висновки та відкрий цитовані статті. Остаточне рішення за кваліфікованим фахівцем.",
+      nolaw: "У моїй базі законів (Трудовий кодекс ЧР і GDPR) немає відповідної статті, тому ризиків не наводжу.",
+    },
   },
   ru: {
     badge: "LEGAL AI WORKSPACE",
@@ -249,6 +276,17 @@ const translations: Record<Lang, Translation> = {
     retrievalOff: "Поиск по законам не подключён; выводы без цитат скрыты.",
     disclaimer: "LegisFlow выделяет возможные риски для проверки квалифицированным специалистом. Это не юридическая консультация.",
     riskProfile: "ПРОФИЛЬ РИСКОВ",
+    guideName: "Офицер Лекс",
+    guideClose: "Скрыть подсказку",
+    guideShow: "Показать подсказку",
+    guide: {
+      start: "Привет! Я Лекс. Загрузите договор или вставьте текст слева, и я проверю его по закону.",
+      run: "Отлично, документ готов. Нажмите чёрную кнопку, чтобы начать проверку.",
+      loading: "Ищу в законах и читаю документ. Это займёт несколько секунд...",
+      high: "Сначала посмотрите красные карточки: это высокие риски. У каждой есть ссылка на статью закона.",
+      review: "Готово! Просмотрите выводы и откройте цитируемые статьи. Окончательное решение за квалифицированным специалистом.",
+      nolaw: "В моей базе законов (Трудовой кодекс ЧР и GDPR) нет подходящей статьи, поэтому риски не указаны.",
+    },
   },
   de: {
     badge: "LEGAL AI WORKSPACE",
@@ -299,6 +337,17 @@ const translations: Record<Lang, Translation> = {
     retrievalOff: "Die Rechtssuche ist nicht verbunden; Ergebnisse ohne Zitat werden ausgeblendet.",
     disclaimer: "LegisFlow zeigt mögliche Risiken zur Prüfung durch eine qualifizierte Person auf. Es handelt sich nicht um Rechtsberatung.",
     riskProfile: "RISIKOPROFIL",
+    guideName: "Officer Lex",
+    guideClose: "Hinweis ausblenden",
+    guideShow: "Hinweis anzeigen",
+    guide: {
+      start: "Hallo! Ich bin Lex. Lade links einen Vertrag hoch oder füge den Text ein, dann prüfe ich ihn anhand des Gesetzes.",
+      run: "Super, das Dokument ist bereit. Drück den schwarzen Knopf, um die Prüfung zu starten.",
+      loading: "Ich durchsuche die Gesetze und lese dein Dokument. Das dauert ein paar Sekunden...",
+      high: "Sieh dir zuerst die roten Karten an: das sind hohe Risiken. Jede verweist auf den passenden Gesetzesabschnitt.",
+      review: "Fertig! Geh die Ergebnisse durch und öffne die zitierten Abschnitte. Die letzte Entscheidung trifft eine Fachperson.",
+      nolaw: "In meiner Gesetzesbasis (tschechisches Arbeitsgesetzbuch und DSGVO) gibt es keinen passenden Abschnitt, daher keine Risiken.",
+    },
   },
   cs: {
     badge: "LEGAL AI WORKSPACE",
@@ -350,6 +399,17 @@ const translations: Record<Lang, Translation> = {
     retrievalOff: "Vyhledávání v předpisech není připojeno; zjištění bez citace jsou skryta.",
     disclaimer: "LegisFlow upozorňuje na možná rizika k posouzení kvalifikovanou osobou. Nejde o právní poradenství.",
     riskProfile: "PROFIL RIZIK",
+    guideName: "Strážník Lex",
+    guideClose: "Skrýt nápovědu",
+    guideShow: "Zobrazit nápovědu",
+    guide: {
+      start: "Ahoj! Jsem Lex. Nahraj vlevo smlouvu nebo vlož text a já ji zkontroluji podle zákona.",
+      run: "Skvělé, dokument je připraven. Stiskni černé tlačítko a spusť kontrolu.",
+      loading: "Hledám v předpisech a čtu dokument. Bude to trvat pár sekund...",
+      high: "Nejdřív se podívej na červené karty: to jsou vysoká rizika. Každá odkazuje na ustanovení zákona.",
+      review: "Hotovo! Projdi zjištění a otevři citovaná ustanovení. Konečné slovo má kvalifikovaný odborník.",
+      nolaw: "V mé databázi předpisů (zákoník práce a GDPR) není odpovídající ustanovení, proto neuvádím žádná rizika.",
+    },
   },
 };
 
@@ -408,6 +468,18 @@ export default function Page() {
   const [errorText, setErrorText] = useState("");
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const guideStep: GuideStep = loading
+    ? "loading"
+    : analysis
+      ? analysis.risks.some((r) => r.severity === "High")
+        ? "high"
+        : analysis.risks.length
+          ? "review"
+          : "nolaw"
+      : selectedFile || noteText.trim()
+        ? "run"
+        : "start";
 
   const highlightedHtml = useMemo(() => {
     if (!previewText) return "";
@@ -807,6 +879,7 @@ export default function Page() {
           </div>
         </motion.section>
       </motion.main>
+      <GuideMascot step={guideStep} hints={t.guide} name={t.guideName} closeLabel={t.guideClose} showLabel={t.guideShow} />
     </div>
     </MotionConfig>
   );
@@ -904,7 +977,7 @@ function InfoCard({ title, value }: { title: string; value: string }) {
 function MetricCard({ title, value }: { title: string; value: string }) {
   return (
     <div className="rounded-[20px] border border-zinc-200/90 bg-white/70 p-4">
-      <div className="text-[11px] font-medium uppercase tracking-[0.22em] text-zinc-500">
+      <div className="hyphens-auto break-words text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-500">
         {title}
       </div>
       <div className="mt-2 text-[15px] font-medium leading-7 text-zinc-950">

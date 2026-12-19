@@ -93,6 +93,7 @@ export async function runAgent(opts: { model: LanguageModel; document: string; p
   await generateText({
     model: opts.model,
     temperature: 0,
+    maxRetries: 0, // on a rate limit, skip the optional agent step instead of waiting in backoff
     maxSteps: MAX_AGENT_STEPS,
     abortSignal: AbortSignal.timeout(AGENT_TIMEOUT_MS),
     tools: agentTools(opts.pool, steps),

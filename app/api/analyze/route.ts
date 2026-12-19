@@ -57,8 +57,9 @@ export async function POST(req: Request) {
     let agentAvailable = true;
     try {
       agentSteps = await runAgent({ model, document: text, pool });
-    } catch {
+    } catch (error) {
       agentAvailable = false; // the review still runs on the sections found in the first pass
+      console.warn("agent step skipped:", error instanceof Error ? error.message : error);
     }
     const citations = pool.all();
 

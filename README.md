@@ -1,8 +1,11 @@
 # LegisFlow — AI contract risk review (work in progress)
 
+**[Live demo](https://legisflow-ai.vercel.app)** · **[Project page with screenshots and results](https://tetianakotolup.com/14.html)** · Author: [Tetiana Kotolup](https://tetianakotolup.com/)
+
 LegisFlow reads a contract or HR document (PDF, DOCX or TXT), asks an LLM to find risky
 clauses, and shows them highlighted in the document with a severity, an explanation and a
-suggested fix. The UI is available in English, Czech and Ukrainian.
+suggested fix. The UI and the answers are available in English, Ukrainian, Russian, German and
+Czech.
 
 > **Not legal advice.** LegisFlow highlights possible risks for review by a qualified
 > person. It does not give legal advice and its output can be wrong or incomplete.

@@ -1,7 +1,7 @@
 name: Deploy retrieval service to Hugging Face Spaces
 
-# Needs repository secret HF_TOKEN (a Hugging Face "write" token) and repository variable
-# HF_SPACE (e.g. "your-hf-username/legisflow-retrieval"). The Space is created if missing.
+# Needs repository secret HF_TOKEN (a Hugging Face "write" token). The Space id comes from the
+# repository variable HF_SPACE, defaulting to the project's Space. The Space is created if missing.
 on:
   push:
     branches: [main]
@@ -14,7 +14,6 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    if: ${{ vars.HF_SPACE != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -41,8 +40,9 @@ jobs:
       - name: Upload to Space
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          HF_SPACE: ${{ vars.HF_SPACE }}
+          HF_SPACE: ${{ vars.HF_SPACE || 'tetianakot/legisflow-retrieval' }}
         run: |
+          if [ -z "$HF_TOKEN" ]; then echo "::error::Add the HF_TOKEN repository secret"; exit 1; fi
           pip install -q "huggingface_hub>=0.24"
           python - <<'PY'
           import os

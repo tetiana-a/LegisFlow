@@ -15,7 +15,7 @@ This README only describes what exists in the code today; anything else is marke
 
 - Upload a PDF, DOCX or TXT file, or paste text. Text is extracted with `pdf-parse` / `mammoth`
   (`lib/extract-text.ts`).
-- **Retrieval (code complete, corpus not yet ingested).** A Python service
+- **Retrieval over a real law corpus.** A Python service
   (`services/retrieval`) chunks law texts by legal structure and serves hybrid search:
   - Chunking follows the law's own structure: part → section (`§ 52`, `Article 6`) →
     paragraph. Every chunk keeps its section number, heading and part/chapter path.
@@ -40,15 +40,36 @@ This README only describes what exists in the code today; anything else is marke
   real law.
 - The same hybrid SQL that runs in production is tested against a real Postgres + pgvector
   database in CI.
+- The corpus fetcher (`python -m retrieval.fetch`) is unit-tested on small samples of the
+  e-Sbírka and Official Journal formats.
+
+### Corpus and sample queries (run 2026-12-19, local Postgres 16 + pgvector)
+
+| Source | Version | Sections | Chunks |
+| --- | --- | --- | --- |
+| Czech Labour Code, 262/2006 Sb. (e-Sbírka open data) | consolidated, in force from 2026-11-01 | 430 | 1,177 |
+| GDPR, Regulation (EU) 2016/679 (Publications Office, OJ text) | OJ L 119, 4.5.2016 | 99 | 390 |
+
+`python -m retrieval.sample_queries` (10 questions in `data/sample_questions.yaml`, top 3):
+all 10 returned cited sections; the hand-picked expected section was in the top 3 for 7 of 10.
+The 3 misses: "výpovědní doba" (§ 51 not retrieved), an English question about the Czech
+non-compete clause (§ 310), and GDPR lawful bases (Article 6). This is a smoke test, not an
+eval: 10 questions with unverified labels. Licences and source URLs for each text are recorded
+in `data/sources.yaml`.
 
 ## Limitations
 
 These are true of the current code:
 
-- **The law corpus is not ingested yet.** The Czech Labour Code and GDPR are listed in
-  `data/sources.yaml`, but their licences are still being confirmed and the texts have not
-  been downloaded, so `/search` has nothing real to search. Ingestion refuses any source
-  whose licence is not marked verified.
+- **Small corpus.** Only the Czech Labour Code and GDPR. The Labour Code text is the
+  consolidated version in force on 2026-12-19 (from 2026-11-01); a new version starts
+  2027-01-01 and the text must be re-fetched (`python -m retrieval.fetch`) and re-ingested.
+  e-Sbírka consolidated texts are informative; the promulgated text is binding.
+- **GDPR is the original Official Journal text;** later corrigenda are not applied.
+- **Long sections are truncated for embeddings.** The embedding model reads about 128 tokens,
+  so the vector side only sees the start of a long paragraph (full-text search sees all of
+  it). Cross-language retrieval (English question, Czech law) is weak in the sample run.
+- **Not yet deployed to Supabase.** Ingestion has been run against a local Postgres only.
 - **No evals.** Retrieval and answer quality have not been measured. The similarity
   threshold (0.35) is a hand-picked starting value to be tuned in Phase 4. There are no
   accuracy numbers.
@@ -111,7 +132,7 @@ cd services/retrieval && pip install -e '.[dev]' && ruff check . && pytest -q
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Tests, CI, security policy, honest README | Done |
-| 1 | Law corpus (Czech Labour Code, GDPR) with legal-structure chunking, hybrid search (pgvector + full-text), cited answers | In progress: code done, corpus ingestion pending |
+| 1 | Law corpus (Czech Labour Code, GDPR) with legal-structure chunking, hybrid search (pgvector + full-text), cited answers | In progress: corpus ingested locally, PR in review |
 | 2 | Bounded agent loop with `search_law`, `get_section`, `check_clause`, `summarize_risks` | Planned |
 | 3 | Python MCP server exposing read-only law search | Planned |
 | 4 | Golden eval set and metrics (recall@k, citation accuracy, faithfulness, refusal, injection resistance) gating CI | Planned |

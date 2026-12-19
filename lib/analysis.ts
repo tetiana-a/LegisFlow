@@ -63,6 +63,14 @@ export function keepSupportedRisks(findings: Findings, citations: Citation[]) {
   return { risks, dropped: findings.risks.length - risks.length };
 }
 
+export const OUTPUT_LANGUAGES = { en: 'English', uk: 'Ukrainian', ru: 'Russian', de: 'German', cs: 'Czech' } as const;
+
+/** Output-language rule for the prompt; unknown codes fall back to English (the code comes from the client). */
+export function languageRule(code: unknown): string {
+  const name = OUTPUT_LANGUAGES[code as keyof typeof OUTPUT_LANGUAGES] ?? OUTPUT_LANGUAGES.en;
+  return `Write documentType, summary, reason and suggestion in ${name}. Keep "clause" verbatim in the document's language.`;
+}
+
 export const SYSTEM_PROMPT = `You review contracts and HR documents for legal risks under the law sections provided.
 
 Rules:

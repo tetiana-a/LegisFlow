@@ -34,6 +34,16 @@ describe('buildHighlightedHtml', () => {
     expect(html).toBe('Fee is <mark class="risk-highlight">(10%) + VAT</mark>.');
   });
 
+  it('adds a colour class per severity and ignores unknown severities', () => {
+    const html = buildHighlightedHtml('a bad term and a mild term', [
+      { clause: 'bad term', severity: 'High' },
+      { clause: 'mild term', severity: '" onmouseover="x' },
+    ]);
+    expect(html).toBe(
+      'a <mark class="risk-highlight risk-high">bad term</mark> and a <mark class="risk-highlight">mild term</mark>',
+    );
+  });
+
   it('ignores empty clauses', () => {
     expect(buildHighlightedHtml('abc', [{ clause: '' }, {}])).toBe('abc');
   });

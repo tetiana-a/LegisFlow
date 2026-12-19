@@ -19,19 +19,21 @@ function normalizeWhitespace(value: string): string {
  * Returns HTML-escaped document text with risky clauses wrapped in <mark>.
  * Document text and model output are untrusted, so everything is escaped before markup is added.
  */
-export function buildHighlightedHtml(text: string, risks: { clause?: string }[]): string {
+const SEVERITY_CLASS: Record<string, string> = { High: ' risk-high', Medium: ' risk-medium', Low: ' risk-low' };
+
+export function buildHighlightedHtml(text: string, risks: { clause?: string; severity?: string }[]): string {
   if (!text?.trim()) return '';
 
   let html = escapeHtml(text);
 
-  const clauses = risks
-    .map((r) => normalizeWhitespace(r.clause ?? ''))
-    .filter(Boolean)
-    .sort((a, b) => b.length - a.length);
+  const marks = risks
+    .map((r) => ({ clause: normalizeWhitespace(r.clause ?? ''), cls: SEVERITY_CLASS[r.severity ?? ''] ?? '' }))
+    .filter((m) => m.clause)
+    .sort((a, b) => b.clause.length - a.clause.length);
 
-  for (const clause of clauses) {
+  for (const { clause, cls } of marks) {
     const regex = new RegExp(escapeRegExp(escapeHtml(clause)), 'gi');
-    html = html.replace(regex, '<mark class="risk-highlight">$&</mark>');
+    html = html.replace(regex, `<mark class="risk-highlight${cls}">$&</mark>`);
   }
 
   return html;

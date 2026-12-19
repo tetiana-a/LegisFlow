@@ -11,6 +11,7 @@ import {
   findingsSchema,
   formatLawContext,
   keepSupportedRisks,
+  languageRule,
 } from "@/lib/analysis";
 
 export async function POST(req: Request) {
@@ -39,7 +40,7 @@ export async function POST(req: Request) {
       model: openai(process.env.OPENAI_MODEL || "gpt-4o-mini"),
       schema: findingsSchema,
       temperature: 0.2,
-      system: SYSTEM_PROMPT,
+      system: `${SYSTEM_PROMPT}\n- ${languageRule(formData.get("language"))}`,
       prompt: `LAW SECTIONS:\n${formatLawContext(citations)}\n\n<document>\n${text}\n</document>`,
     });
 

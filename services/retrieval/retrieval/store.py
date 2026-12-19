@@ -44,12 +44,17 @@ class InMemoryIndex:
         embedder: Embedder,
         source_titles: dict[str, str] | None = None,
         min_similarity: float = DEFAULT_MIN_SIMILARITY,
+        vectors: list[list[float]] | None = None,
     ):
         self.chunks = list(chunks)
         self.embedder = embedder
         self.titles = source_titles or {}
         self.min_similarity = min_similarity
-        self.vectors = embedder.embed([c.embedding_text() for c in self.chunks])
+        if vectors is None:
+            vectors = embedder.embed([c.embedding_text() for c in self.chunks])
+        self.vectors = vectors
+        if len(self.vectors) != len(self.chunks):
+            raise ValueError("vectors do not match chunks; rebuild the vector file")
         self.bm25 = BM25([c.embedding_text() for c in self.chunks])
 
     def search(self, query: str, k: int = 5) -> list[SearchResult]:

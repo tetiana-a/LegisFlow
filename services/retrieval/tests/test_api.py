@@ -60,3 +60,15 @@ def test_load_corpus_index_from_sources_yaml(tmp_path, embedder):
     index.min_similarity = 0.1
     top = index.search("right to erasure", k=1)[0]
     assert (top.section, top.source_title) == ("Article 17", "Test Reg")
+
+    # vectors written once, then reused without calling the embedder
+    vec = tmp_path / "vectors.npy"
+    load_corpus_index(sources, embedder, vec)
+    assert vec.exists()
+
+    class NoEmbed:
+        def embed(self, texts):
+            raise AssertionError("corpus should not be re-embedded")
+
+    cached = load_corpus_index(sources, NoEmbed(), vec)
+    assert len(cached.vectors) == len(index.vectors)

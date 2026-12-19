@@ -69,6 +69,9 @@ These are true of the current code:
 - **Long sections are truncated for embeddings.** The embedding model reads about 128 tokens,
   so the vector side only sees the start of a long paragraph (full-text search sees all of
   it). Cross-language retrieval (English question, Czech law) is weak in the sample run.
+- **The live demo searches by keywords only.** Without `RETRIEVAL_URL` there is no semantic
+  match: a question worded differently from the law can miss the right section, and any shared
+  word counts as a hit, so there is no "nothing relevant found" threshold in this mode.
 - **Not yet deployed to Supabase.** Ingestion has been run against a local Postgres only.
 - **No evals.** Retrieval and answer quality have not been measured. The similarity
   threshold (0.35) is a hand-picked starting value to be tuned in Phase 4. There are no
@@ -129,21 +132,23 @@ cd services/retrieval && pip install -e '.[dev]' && ruff check . && pytest -q
 
 ## Deployment
 
-- **Web app:** Vercel, deployed from `main`. Needs `OPENAI_API_KEY`, `OPENAI_MODEL` and `RETRIEVAL_URL`.
-- **Retrieval service:** Hugging Face Spaces (Docker, free CPU tier), deployed by
-  `.github/workflows/deploy-retrieval.yml` on every push to `main` that touches the service or
-  `data/`. The demo keeps the public law corpus in memory (`CORPUS_SOURCES`), so it needs no
-  database; it re-embeds the corpus on start (about 1-2 minutes). The Postgres/Supabase backend
-  (`DATABASE_URL`) stays available for accounts and saved analyses later.
-- Setup: add a Hugging Face write token as the GitHub secret `HF_TOKEN` and the Space id
-  (`username/legisflow-retrieval`) as the GitHub variable `HF_SPACE`.
+- **Web app:** Vercel, deployed from `main`. Needs `OPENAI_API_KEY` and `OPENAI_MODEL`.
+- **Law search, current demo:** keyword (BM25) search runs inside the web app over
+  `data/chunks.json`, so the demo needs no second server. The file is generated from the law
+  texts with `python -m retrieval.ingest --sources ../../data/sources.yaml --export-json
+  ../../data/chunks.json`; a test fails if it is out of date.
+- **Law search, hybrid (optional):** set `RETRIEVAL_URL` to the Python service and the web app
+  uses hybrid search (vectors + full text) instead. `render.yaml` and the Dockerfile deploy it
+  to a Render free web service (512 MB RAM, sleeps after 15 minutes idle), with the corpus
+  embedded at image build time (`CORPUS_VECTORS`). Not running yet: no free host is set up.
+  Hugging Face Spaces was tried, but Docker Spaces now need a paid plan for new accounts.
 
 ## Roadmap
 
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Tests, CI, security policy, honest README | Done |
-| 1 | Law corpus (Czech Labour Code, GDPR) with legal-structure chunking, hybrid search (pgvector + full-text), cited answers | In progress: corpus ingested locally, PR in review |
+| 1 | Law corpus (Czech Labour Code, GDPR) with legal-structure chunking, hybrid search (pgvector + full-text), cited answers | Done (cloud deploy in progress) |
 | 2 | Bounded agent loop with `search_law`, `get_section`, `check_clause`, `summarize_risks` | Planned |
 | 3 | Python MCP server exposing read-only law search | Planned |
 | 4 | Golden eval set and metrics (recall@k, citation accuracy, faithfulness, refusal, injection resistance) gating CI | Planned |

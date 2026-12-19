@@ -38,3 +38,17 @@ def test_sources_yaml_records_url_version_and_licence_fields():
         assert s["url"].startswith(
             ("https://eur-lex.europa.eu/", "https://e-sbirka.gov.cz/", "https://www.e-sbirka.gov.cz/")
         )
+
+
+def test_exported_chunks_json_is_up_to_date(tmp_path):
+    """data/chunks.json feeds the web app's keyword search; it must match the current chunker."""
+    from pathlib import Path
+
+    from retrieval.ingest import main
+
+    repo = Path(__file__).resolve().parents[3]
+    out = tmp_path / "chunks.json"
+    assert main(["--sources", str(repo / "data" / "sources.yaml"), "--export-json", str(out)]) == 0
+    assert out.read_text(encoding="utf-8") == (repo / "data" / "chunks.json").read_text(encoding="utf-8"), (
+        "out of date: regenerate with retrieval.ingest --export-json ../../data/chunks.json"
+    )

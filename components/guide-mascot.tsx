@@ -184,6 +184,82 @@ function Patrol({
   );
 }
 
+const drama = {
+  uk: [
+    "Високий ризик",
+    "Показати пункт",
+    "Ой! У мене кашкет підскочив. А я ж його застебнув!",
+    "Тихо. Моя лупа щойно попросила адвоката.",
+    "Мені стілець! Ні, краще дайте ще раз прочитати цей пункт.",
+    "Я аж перестав бігати. А це, між іншим, мій улюблений вид спорту!",
+  ],
+  ru: [
+    "Высокий риск",
+    "Показать пункт",
+    "Ой! Фуражка подпрыгнула. Я же её застегнул!",
+    "Тихо. Моя лупа только что попросила адвоката.",
+    "Мне стул! Нет, лучше дайте ещё раз прочитать этот пункт.",
+    "Я даже перестал бегать. А это мой любимый спорт!",
+  ],
+  en: [
+    "High risk",
+    "Show clause",
+    "My hat just jumped. I had it buckled on!",
+    "Shh. My magnifying glass just asked for a lawyer.",
+    "Get me a chair! Actually, let me read that clause again.",
+    "I stopped running. And that’s my favourite sport!",
+  ],
+  cs: [
+    "Vysoké riziko",
+    "Ukázat ustanovení",
+    "Poskočila mi čepice. A to jsem ji měl zapnutou!",
+    "Psst. Moje lupa si právě vyžádala právníka.",
+    "Židli, prosím! Nebo si radši ten bod přečtu znovu.",
+    "Dokonce jsem přestal běhat. A to je můj oblíbený sport!",
+  ],
+  de: [
+    "Hohes Risiko",
+    "Klausel zeigen",
+    "Meine Mütze ist hochgesprungen. Dabei war sie festgeschnallt!",
+    "Psst. Meine Lupe hat gerade nach einem Anwalt verlangt.",
+    "Einen Stuhl, bitte! Oder lieber noch mal die Klausel.",
+    "Ich habe sogar aufgehört zu laufen. Dabei ist das mein Lieblingssport!",
+  ],
+};
+
+function Surprise({
+  variant,
+  still,
+  talk,
+}: {
+  variant: number;
+  still: boolean;
+  talk: boolean;
+}) {
+  const poses = [
+    { y: [0, -10, 0, -4, 0], rotate: [0, 5, -4, 2, 0] },
+    { x: [0, -5, 2, -3, 0], rotate: [0, -14, 8, -9, 0] },
+    { y: [0, 3, -4, 2, 0], rotate: [0, 15, 12, -8, 0] },
+    { x: [0, 5, -4, 2, 0], rotate: [0, 12, -12, 6, 0] },
+  ];
+  return (
+    <motion.span
+      data-reaction={variant}
+      className="relative block shrink-0"
+      animate={still ? {} : poses[variant]}
+      transition={{ duration: 1.15, ease: "easeInOut" }}
+    >
+      <Officer alarm talk={talk} still={still} busy={variant === 1} />
+      <span
+        aria-hidden
+        className="absolute right-0 top-0 rotate-12 text-xl font-black text-rose-700"
+      >
+        {["!", "?!", "…", "!!"][variant]}
+      </span>
+    </motion.span>
+  );
+}
+
 export function GuideMascot({
   lang,
   step,
@@ -208,7 +284,31 @@ export function GuideMascot({
   const [manual, setManual] = useState(false);
   const [pause, run, fun, ...jokes] = patrol[lang];
   const serious = step === "error" || step === "high";
-  const roam = open && ready && !still && !paused && !quiet;
+  const high = step === "high";
+  const panel = useRef<HTMLElement>(null);
+  const [variant, setVariant] = useState(0);
+  const [popup, setPopup] = useState(false);
+  const [warning, go, ...lines] = drama[lang];
+  const reaction = lines[variant];
+  useEffect(() => {
+    if (step === "loading")
+      setVariant((prev) => (prev + 1 + Math.floor(Math.random() * 3)) % 4);
+    if (step !== "high" || !open || !panel.current) {
+      setPopup(false);
+      return;
+    }
+    const rect = panel.current.getBoundingClientRect();
+    if (rect.top < -40 || rect.top > innerHeight - 120) setPopup(true);
+    const timer = setTimeout(() => setPopup(false), 8500);
+    const dismiss = () => setPopup(false);
+    window.addEventListener("scroll", dismiss, { once: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("scroll", dismiss);
+    };
+  }, [step, open]);
+  const floating = high && open && popup;
+  const roam = !high && open && ready && !still && !paused && !quiet;
   const joke = serial < 0 ? "" : jokes[serial % jokes.length];
   const next = useCallback(() => {
     setManual(false);
@@ -240,7 +340,11 @@ export function GuideMascot({
   // Only speak jokes on request, so a patrol never interrupts spoken instructions.
   const [requested, setRequested] = useState("");
   useEffect(() => setRequested(""), [step, lang, open, voice]);
-  const spoken = requested && !serious ? requested : hint;
+  const spoken = high
+    ? [warning + ".", reaction, hint].join(" ")
+    : requested && !serious
+      ? requested
+      : hint;
   useEffect(() => {
     if (!voice || !open) return;
     setFailed(false);
@@ -313,9 +417,44 @@ export function GuideMascot({
   }
   return (
     <aside
+      ref={panel}
       aria-label={name}
       className="mb-4 overflow-hidden rounded-3xl border border-emerald-900/10 bg-gradient-to-br from-emerald-50 via-white to-slate-50"
     >
+      {floating &&
+        createPortal(
+          <div
+            role="status"
+            className="fixed right-3 top-3 z-50 flex w-[min(360px,calc(100vw-24px))] items-center gap-2 rounded-3xl border border-rose-200 bg-white p-3 shadow-xl"
+          >
+            <Surprise variant={variant} talk={talk} still={!!still || paused} />
+            <div className="flex-1 text-sm leading-5 text-slate-800">
+              <div className="flex items-center justify-between">
+                <strong className="text-rose-800">{warning}</strong>
+                <button
+                  type="button"
+                  className="p-2"
+                  aria-label={closeLabel}
+                  onClick={() => setPopup(false)}
+                >
+                  <X size={15} />
+                </button>
+              </div>
+              {reaction}
+              <button
+                type="button"
+                className="mt-2 block rounded-full bg-rose-900 px-3 py-2 text-xs font-medium text-white"
+                onClick={() => {
+                  setPopup(false);
+                  point();
+                }}
+              >
+                {go} ↗
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )}
       {roam && (
         <Patrol
           talk={talk}
@@ -333,7 +472,13 @@ export function GuideMascot({
           className="shrink-0 rounded-2xl focus-visible:outline-emerald-700"
         >
           {open ? (
-            roam ? (
+            high && !floating ? (
+              <Surprise
+                variant={variant}
+                talk={talk}
+                still={!!still || paused}
+              />
+            ) : roam || floating ? (
               <span className="flex h-[100px] w-[74px] items-center justify-center text-emerald-700">
                 <Footprints size={32} strokeWidth={1.5} />
               </span>
@@ -371,6 +516,12 @@ export function GuideMascot({
               aria-atomic="true"
               className="pr-1 text-sm leading-5 text-slate-800"
             >
+              {high && (
+                <span className="mb-1 block rounded-xl bg-rose-50 p-2 text-rose-950">
+                  <strong className="block text-rose-800">{warning}</strong>
+                  {reaction}
+                </span>
+              )}
               {hint}
             </p>
             <div className="mt-1 flex flex-wrap items-center gap-x-2 text-xs font-medium">
@@ -393,7 +544,7 @@ export function GuideMascot({
                   <ArrowDownRight size={14} />
                 </button>
               )}
-              {!still && (
+              {!still && !high && (
                 <button
                   type="button"
                   className="inline-flex items-center gap-1 py-2 text-emerald-900 hover:underline"
@@ -434,11 +585,13 @@ export function GuideMascot({
 }
 /** Small officer drawn in SVG with gradients and a ground shadow for a 3D look. No real agency insignia. */
 function Officer({
+  alarm = false,
   running = false,
   talk,
   still,
   busy,
 }: {
+  alarm?: boolean;
   running?: boolean;
   talk: boolean;
   still: boolean;
@@ -562,7 +715,9 @@ function Officer({
           <circle cx="34.1" cy="32.4" r="0.6" fill="#fff" />
           <circle cx="45.1" cy="32.4" r="0.6" fill="#fff" />
         </motion.g>
-        {talk && !still ? (
+        {alarm && (!talk || still) ? (
+          <ellipse cx="39" cy="40" rx="2.6" ry="3.1" fill="#843c35" />
+        ) : talk && !still ? (
           <motion.ellipse
             cx="39"
             cy="40"
@@ -583,14 +738,30 @@ function Officer({
         )}
         <circle cx="30" cy="38" r="2.2" fill="#ff9aa2" opacity="0.5" />
         <circle cx="48" cy="38" r="2.2" fill="#ff9aa2" opacity="0.5" />
-        {/* cap */}
-        <path d="M22 24 Q39 6 56 24 Z" fill="url(#gm-cap)" />
-        <rect x="21" y="22" width="36" height="6" rx="3" fill="#0b0f2e" />
-        <path d="M24 26 Q39 29 54 26 L56 28 Q39 32 22 28 Z" fill="#0b0f2e" />
-        <path
-          d="M39 12 l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z"
-          fill="url(#gm-gold)"
-        />
+        {alarm && (
+          <g fill="white">
+            <circle cx="33.5" cy="33" r="3.5" />
+            <circle cx="44.5" cy="33" r="3.5" />
+            <circle cx="33.5" cy="33" r="2" fill="#182047" />
+            <circle cx="44.5" cy="33" r="2" fill="#182047" />
+          </g>
+        )}
+        <motion.g
+          animate={
+            alarm && !still
+              ? { y: [0, -10, -6, -2, -4], rotate: [0, 12, -7, 4, -5] }
+              : { y: alarm ? -4 : 0, rotate: 0 }
+          }
+          transition={{ duration: still ? 0 : 1.05 }}
+        >
+          <path d="M22 24 Q39 6 56 24 Z" fill="url(#gm-cap)" />
+          <rect x="21" y="22" width="36" height="6" rx="3" fill="#0b0f2e" />
+          <path d="M24 26 Q39 29 54 26 L56 28 Q39 32 22 28 Z" fill="#0b0f2e" />
+          <path
+            d="M39 12 l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z"
+            fill="url(#gm-gold)"
+          />
+        </motion.g>
         {busy && (
           <g stroke="#192958" strokeWidth="2.4">
             <path d="M53 40l9 10" />

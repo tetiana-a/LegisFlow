@@ -8,7 +8,9 @@ import { MotionConfig, motion } from "framer-motion";
 import { buildHighlightedHtml, escapeHtml } from "@/lib/highlight";
 import { GuideMascot, type GuideStep } from "@/components/guide-mascot";
 import {
-  AlertTriangle,
+  Scale,
+  Braces,
+  BriefcaseBusiness,
   BookOpen,
   CheckCircle2,
   ExternalLink,
@@ -17,8 +19,7 @@ import {
   Globe,
   Loader2,
   ScanText,
-  Shield,
-  UploadCloud,
+  ShieldCheck,
 } from "lucide-react";
 
 type Lang = "en" | "uk" | "ru" | "de" | "cs";
@@ -627,28 +628,18 @@ export default function Page() {
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.55, ease: "easeOut" }}
-        className="relative z-10 mx-auto max-w-[1540px] px-4 py-5 md:px-6 md:py-6"
+        className="lex-workspace relative z-10 mx-auto max-w-[1540px] px-4 py-5 md:px-6 md:py-6"
       >
-        <header className="mb-6 grid gap-4 xl:grid-cols-[1.45fr_360px]">
-          <div className="relative isolate overflow-hidden rounded-[32px] border border-black/6 bg-white/85 p-6 shadow-[0_18px_60px_rgba(0,0,0,0.05)] backdrop-blur-xl md:p-8">
+        <header className="mb-5 grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="lex-pane lex-hero relative isolate overflow-hidden">
             <ChessField header />
-            <div className="relative mb-5 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-              <div className="max-w-4xl">
-                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.28em] text-emerald-700 shadow-sm">
-                  <Shield className="h-3.5 w-3.5 text-emerald-700" />
-                  {t.badge}
-                </div>
-
-                <h1 className="mt-4 text-4xl font-extralight tracking-[-0.04em] text-zinc-950 md:text-6xl">
-                  {t.title}
-                </h1>
-
-                <p className="mt-4 max-w-3xl text-balance text-sm leading-7 text-zinc-600 md:text-[15px]">
-                  {t.subtitle}
-                </p>
+            <div className="relative flex flex-wrap items-center justify-between gap-4">
+              <div className="lex-signature">
+                <Scale size={23} strokeWidth={1.3} aria-hidden />
+                {t.badge}
               </div>
-
-              <div className="inline-flex w-fit items-center gap-1 rounded-2xl border border-black/8 bg-white/85 p-1.5">
+              <div className="lex-languages">
+                <Globe className="mx-1.5" size={15} strokeWidth={1.4} aria-hidden />
                 {LANGS.map(([code, label]) => (
                   <LanguageButton key={code} lang={code} current={lang} onClick={setLang}>
                     {label}
@@ -656,12 +647,14 @@ export default function Page() {
                 ))}
               </div>
             </div>
+            <h1 className="relative">{t.title}</h1>
+            <p className="relative max-w-3xl text-balance leading-7">{t.subtitle}</p>
           </div>
 
-          <div className="grid gap-3">
-            <InfoCard title={t.supportedFiles} value={t.fileTypes} />
-            <InfoCard title={t.aiOutput} value={t.aiStructured} />
-            <InfoCard title={t.useCase} value={t.legal} />
+          <div className="lex-pane lex-details">
+            <InfoCard icon={FileText} title={t.supportedFiles} value={t.fileTypes} />
+            <InfoCard icon={Braces} title={t.aiOutput} value={t.aiStructured} />
+            <InfoCard icon={BriefcaseBusiness} title={t.useCase} value={t.legal} />
           </div>
         </header>
 
@@ -669,12 +662,11 @@ export default function Page() {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.12 }}
-          className="grid gap-4 xl:grid-cols-[420px_minmax(0,1fr)_470px]"
+          className="lex-panels grid gap-4 xl:grid-cols-[1fr_1.36fr_1.14fr]"
         >
-          <div className="rounded-[32px] border border-black/6 bg-white/85 p-5 shadow-[0_18px_60px_rgba(0,0,0,0.05)] backdrop-blur-xl">
+          <div className="lex-pane lex-panel">
             <div className="mb-4 flex items-center gap-2.5">
-              <UploadCloud className="h-5 w-5 text-zinc-700" />
-              <h2 className="text-xl font-light text-zinc-950">
+              <h2 className="lex-heading"><span aria-hidden="true">01</span>
                 {t.analyzeDocument}
               </h2>
             </div>
@@ -694,13 +686,13 @@ export default function Page() {
               type="button"
               disabled={loading}
               onClick={handlePickFile}
-              className="group mb-4 flex w-full flex-col items-center justify-center rounded-[26px] border border-dashed border-zinc-300 bg-zinc-50 px-5 py-10 text-center transition hover:border-zinc-400 hover:bg-white"
+              className="lex-upload group mb-4 flex w-full flex-col items-center justify-center rounded-[26px] border border-dashed border-zinc-300 bg-zinc-50 px-5 py-10 text-center transition hover:border-zinc-400 hover:bg-white"
             >
               <div className="mb-3 rounded-2xl border border-black/5 bg-white p-3 shadow-sm">
                 <FileText className="h-9 w-9 text-zinc-700" />
               </div>
 
-              <div className="text-xl font-medium text-zinc-900">
+              <div className="text-lg font-light text-zinc-900">
                 {t.dropFile}
               </div>
 
@@ -767,9 +759,9 @@ export default function Page() {
             )}
           </div>
 
-          <div className="rounded-[32px] border border-black/6 bg-white/85 p-5 shadow-[0_18px_60px_rgba(0,0,0,0.05)] backdrop-blur-xl">
+          <div className="lex-pane lex-panel">
             <div className="mb-4">
-              <h2 className="text-xl font-light text-zinc-950">
+              <h2 className="lex-heading"><span aria-hidden="true">02</span>
                 {t.documentView}
               </h2>
               <p className="mt-1 max-w-[42ch] text-sm leading-6 text-zinc-500">
@@ -777,7 +769,7 @@ export default function Page() {
               </p>
             </div>
 
-            <div className="h-[760px] overflow-y-auto rounded-[26px] border border-zinc-200/90 bg-white/70 p-6 shadow-inner">
+            <div className="lex-paper overflow-y-auto rounded-[26px] border border-zinc-200/90 bg-white/70 p-6 shadow-inner">
               {previewText ? (
                 <div>
                   <div className="mb-3 text-[11px] font-medium uppercase tracking-[0.24em] text-zinc-500">
@@ -797,10 +789,10 @@ export default function Page() {
             </div>
           </div>
 
-          <div className="rounded-[32px] border border-black/6 bg-white/85 p-5 shadow-[0_18px_60px_rgba(0,0,0,0.05)] backdrop-blur-xl">
-            <div className="mb-5 flex items-start justify-between gap-3">
+          <div className="lex-pane lex-panel">
+            <div className="lex-status mb-5 flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-xl font-light text-zinc-950">
+                <h2 className="lex-heading"><span aria-hidden="true">03</span>
                   {t.riskAssessment}
                 </h2>
                 <p className="mt-1 max-w-[42ch] text-sm leading-6 text-zinc-500">
@@ -891,16 +883,18 @@ export default function Page() {
                           “{risk.clause}”
                         </div>
 
-                        <div className="mt-3 rounded-[18px] border border-emerald-200 bg-emerald-50 p-4">
-                          <div className="mb-2 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.24em] text-emerald-700">
-                            <CheckCircle2 className="h-4 w-4" />
-                            {t.recommendation}
-                          </div>
+                        {risk.suggestion && (
+                          <div className="mt-3 rounded-[18px] border border-emerald-200 bg-emerald-50 p-4">
+                            <div className="mb-2 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.24em] text-emerald-700">
+                              <CheckCircle2 className="h-4 w-4" />
+                              {t.recommendation}
+                            </div>
 
-                          <p className="text-sm leading-6 text-zinc-800">
-                            {risk.suggestion}
-                          </p>
-                        </div>
+                            <p className="text-sm leading-6 text-zinc-800">
+                              {risk.suggestion}
+                            </p>
+                          </div>
+                        )}
 
                         {risk.citations?.length ? (
                           <div className="mt-3 flex flex-wrap gap-2">
@@ -1001,8 +995,8 @@ export default function Page() {
                 <p className="text-xs leading-5 text-zinc-500">{t.disclaimer}</p>
               </div>
             ) : (
-              <div className="flex h-[690px] flex-col items-center justify-center rounded-[24px] border border-dashed border-zinc-300 bg-zinc-50 text-center text-zinc-400">
-                <AlertTriangle className="mb-3 h-10 w-10" />
+              <div className="lex-blank flex flex-col items-center justify-center rounded-[24px] border border-dashed border-zinc-300 bg-zinc-50 text-center text-zinc-400">
+                <ShieldCheck className="mb-3 h-10 w-10" />
                 <p className="max-w-sm text-sm leading-6">{t.noAnalysis}</p>
               </div>
             )}
@@ -1080,25 +1074,20 @@ function LanguageButton({
     <button
       onClick={() => onClick(lang)}
       aria-pressed={active}
-      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition ${
-        active
-          ? "bg-black text-white"
-          : "text-zinc-600 hover:bg-zinc-100 hover:text-black"
-      }`}
     >
-      <Globe className="h-3.5 w-3.5" />
       {children}
     </button>
   );
 }
 
-function InfoCard({ title, value }: { title: string; value: string }) {
+function InfoCard({ title, value, icon: Icon }: { title: string; value: string; icon: typeof FileText }) {
   return (
-    <div className="rounded-[24px] border border-black/5 bg-white/80 p-5 shadow-[0_12px_40px_rgba(0,0,0,0.05)] backdrop-blur-xl">
-      <div className="text-[11px] font-medium uppercase tracking-[0.24em] text-zinc-500">
-        {title}
+    <div className="lex-detail">
+      <Icon aria-hidden size={20} strokeWidth={1.4} />
+      <div>
+        <div className="lex-caption">{title}</div>
+        <div className="mt-1">{value}</div>
       </div>
-      <div className="mt-2 text-lg font-medium text-zinc-950">{value}</div>
     </div>
   );
 }

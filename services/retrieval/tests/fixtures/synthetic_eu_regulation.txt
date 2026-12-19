@@ -1,0 +1,24 @@
+SYNTHETIC TEST FIXTURE: invented text shaped like an EU regulation. Not real law.
+REGULATION (XX) 2099/1 OF THE TEST PARLIAMENT
+Whereas:
+(1) Recitals must not become chunks.
+HAVE ADOPTED THIS REGULATION:
+CHAPTER I
+General provisions
+Article 1
+Subject-matter
+1. This Regulation lays down test rules on personal data.
+2. It protects test subjects.
+CHAPTER II
+Principles
+Section 1
+Lawfulness
+Article 6
+Lawfulness of processing
+1. Processing shall be lawful only if at least one of the following applies:
+(a) the data subject has given consent;
+(b) processing is necessary for a contract.
+2. Member States may maintain more specific provisions.
+Article 17
+Right to erasure
+1. The data subject shall have the right to obtain erasure of personal data without undue delay.

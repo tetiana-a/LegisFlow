@@ -1,0 +1,27 @@
+SYNTHETIC TEST FIXTURE: invented text shaped like a Czech act. Not real law.
+Zákon č. 999/2099 Sb.
+ze dne 1. ledna 2099
+ČÁST PRVNÍ
+OBECNÁ USTANOVENÍ
+HLAVA I
+PŘEDMĚT ÚPRAVY
+§ 1
+Předmět úpravy
+(1) Tento zákon upravuje zkušební pravidla pro testování.
+(2) Zákon se vztahuje na všechny testy
+a jejich výsledky.
+HLAVA II
+ZKUŠEBNÍ DOBA
+§ 35
+Zkušební doba
+(1) Zkušební doba nesmí být delší než 3 měsíce po sobě jdoucí ode dne vzniku pracovního poměru.
+(2) Zkušební doba nesmí být dodatečně prodlužována.
+§ 35a
+Lhůta bez odstavců platí jen pro účely testu.
+ČÁST DRUHÁ
+SKONČENÍ
+§ 52
+Výpověď
+Zaměstnavatel může dát zaměstnanci výpověď jen z těchto důvodů:
+a) ruší-li se zaměstnavatel,
+b) přemísťuje-li se zaměstnavatel.

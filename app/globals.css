@@ -70,3 +70,21 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* Keep the board still. Only the silhouettes move inside their squares. */
+@media (prefers-reduced-motion: no-preference) {
+  .lex-chess-piece {
+    animation-name: lex-chess-drift;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+}
+
+@keyframes lex-chess-drift {
+  0%, 100% { transform: translateY(1px); opacity: 0.67; }
+  50% { transform: translateY(-3px); opacity: 1; }
+}
+
+@media print {
+  .lex-chess-piece { animation: none; }
+}

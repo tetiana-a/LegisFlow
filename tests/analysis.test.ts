@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildLawQueries, collectCitations, formatLawContext, keepSupportedRisks, languageRule, type Findings } from '@/lib/analysis';
+import { buildLawQueries, collectCitations, formatLawContext, keepSupportedRisks, languageRule, MAX_QUERIES, type Findings } from '@/lib/analysis';
 import type { LawChunk } from '@/lib/retrieval';
 
 const chunk = (id: string, score: number, extra: Partial<LawChunk> = {}): LawChunk => ({
@@ -18,11 +18,23 @@ const chunk = (id: string, score: number, extra: Partial<LawChunk> = {}): LawChu
 
 describe('buildLawQueries', () => {
   it('caps the number of queries', () => {
-    expect(buildLawQueries('word '.repeat(5000))).toHaveLength(8);
+    expect(buildLawQueries('word '.repeat(10000))).toHaveLength(MAX_QUERIES);
+  });
+
+  it('covers every passage of a document under the cap', () => {
+    const doc = Array.from({ length: 20 }, (_, i) => `clause${i} `.repeat(80)).join('');
+    const queries = buildLawQueries(doc);
+    expect(queries.length).toBeLessThan(MAX_QUERIES);
+    expect(queries.join('')).toContain('clause19');
   });
 });
 
 describe('collectCitations', () => {
+  it('keeps only the best-scoring sections up to the limit', () => {
+    const c = collectCitations([[chunk('a', 0.01), chunk('b', 0.03), chunk('c', 0.02)]], 2);
+    expect(c.map((x) => x.chunk_id)).toEqual(['b', 'c']);
+  });
+
   it('dedupes by chunk, keeps the best score and numbers by rank', () => {
     const c = collectCitations([[chunk('a', 0.01), chunk('b', 0.03)], [chunk('a', 0.05)]]);
     expect(c.map((x) => [x.id, x.chunk_id, x.score])).toEqual([

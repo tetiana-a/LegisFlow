@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { openai } from "@ai-sdk/openai";
 import { generateObject } from "ai";
 import { extractDocumentText, normalizeText } from "@/lib/extract-text";
 import { searchLaw } from "@/lib/retrieval";
+import { analysisModel } from "@/lib/model";
 import {
   DISCLAIMER,
   SYSTEM_PROMPT,
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
     const citations = collectCitations(resultSets.map((r) => r ?? []));
 
     const { object } = await generateObject({
-      model: openai(process.env.OPENAI_MODEL || "gpt-4o-mini"),
+      model: analysisModel(),
       schema: findingsSchema,
       temperature: 0.2,
       system: `${SYSTEM_PROMPT}\n- ${languageRule(formData.get("language"))}`,

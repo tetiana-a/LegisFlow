@@ -69,6 +69,12 @@ These are true of the current code:
 - **Long sections are truncated for embeddings.** The embedding model reads about 128 tokens,
   so the vector side only sees the start of a long paragraph (full-text search sees all of
   it). Cross-language retrieval (English question, Czech law) is weak in the sample run.
+- **Free Gemini tier is for demos only.** On Google's unpaid quota, submitted text and answers
+  may be used to improve Google products and read by human reviewers, and Google's terms limit
+  unpaid use for end users in the EEA. Do not upload confidential or personal documents to the
+  demo; a paid key (or another provider) is needed before real use.
+- **Long documents are only partly searched.** The first 32,000 characters (about 15 pages) are
+  matched against the law corpus; the model still reads the whole text.
 - **The live demo searches by keywords only.** Without `RETRIEVAL_URL` there is no semantic
   match: a question worded differently from the law can miss the right section, and any shared
   word counts as a hit, so there is no "nothing relevant found" threshold in this mode.
@@ -89,7 +95,7 @@ These are true of the current code:
 ## Tech stack
 
 - Next.js 15, React 19, Tailwind CSS 4, Framer Motion
-- Vercel AI SDK (`generateObject`) with OpenAI, Zod, `pdf-parse`, `mammoth`
+- Vercel AI SDK (`generateObject`) with Gemini (free tier) or OpenAI, Zod, `pdf-parse`, `mammoth`
 - Python 3.12, FastAPI, fastembed, psycopg, Postgres + pgvector (Supabase in production)
 - Tests: Vitest (TypeScript), pytest (Python)
 - CI: GitHub Actions — ESLint, `tsc --noEmit`, Vitest, `next build`, ruff and pytest
@@ -117,7 +123,7 @@ is already the Next.js App Router folder. Python services live under `services/`
 
 ```bash
 npm ci
-cp .env.example .env.local        # then put your OpenAI key in .env.local
+cp .env.example .env.local        # then put a Gemini or OpenAI key in .env.local
 npm run dev                       # http://localhost:3000
 # retrieval service (needs DATABASE_URL with the migration applied):
 cd services/retrieval && pip install -e . && uvicorn retrieval.api:app
@@ -132,7 +138,9 @@ cd services/retrieval && pip install -e '.[dev]' && ruff check . && pytest -q
 
 ## Deployment
 
-- **Web app:** Vercel, deployed from `main`. Needs `OPENAI_API_KEY` and `OPENAI_MODEL`.
+- **Web app:** Vercel, deployed from `main`. Needs a model key: `GOOGLE_GENERATIVE_AI_API_KEY`
+  (Gemini free tier from Google AI Studio, used first; model via `GEMINI_MODEL`, default
+  `gemini-flash-latest`) or `OPENAI_API_KEY` (+ `OPENAI_MODEL`).
 - **Law search, current demo:** keyword (BM25) search runs inside the web app over
   `data/chunks.json`, so the demo needs no second server. The file is generated from the law
   texts with `python -m retrieval.ingest --sources ../../data/sources.yaml --export-json

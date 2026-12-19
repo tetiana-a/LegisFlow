@@ -5,7 +5,11 @@ import type { LawChunk } from './retrieval';
 export const DISCLAIMER =
   'LegisFlow highlights possible legal risks for review by a qualified person. It does not give legal advice.';
 
-const MAX_QUERIES = 8;
+// 40 passages x 800 chars covers about 15 pages; keyword search is local, so this is cheap.
+// shortcut: text past 32,000 characters is still sent to the model but not searched for law.
+export const MAX_QUERIES = 40;
+// Sections passed to the model, best first; keeps the prompt small when many passages match.
+export const MAX_CITATIONS = 24;
 
 /** Splits the document into passages used as retrieval queries (capped to bound latency). */
 export function buildLawQueries(text: string): string[] {
@@ -15,7 +19,7 @@ export function buildLawQueries(text: string): string[] {
 export type Citation = LawChunk & { id: string };
 
 /** Dedupes retrieved chunks and gives each a short id ("C1") the model must cite. */
-export function collectCitations(resultSets: LawChunk[][]): Citation[] {
+export function collectCitations(resultSets: LawChunk[][], limit = MAX_CITATIONS): Citation[] {
   const seen = new Map<string, LawChunk>();
   for (const chunk of resultSets.flat()) {
     const prev = seen.get(chunk.chunk_id);
@@ -23,6 +27,7 @@ export function collectCitations(resultSets: LawChunk[][]): Citation[] {
   }
   return [...seen.values()]
     .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
     .map((c, i) => ({ ...c, id: `C${i + 1}` }));
 }
 

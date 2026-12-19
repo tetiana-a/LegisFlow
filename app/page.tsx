@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { MotionConfig, motion } from "framer-motion";
 import { buildHighlightedHtml, escapeHtml } from "@/lib/highlight";
 import {
   AlertTriangle,
@@ -16,8 +16,11 @@ import {
   UploadCloud,
 } from "lucide-react";
 
-type Lang = "en" | "uk" | "cs";
+type Lang = "en" | "uk" | "ru" | "de" | "cs";
 type Severity = "High" | "Medium" | "Low";
+
+const LANGS: [Lang, string][] = [["en", "EN"], ["uk", "UA"], ["ru", "RU"], ["de", "DE"], ["cs", "CZ"]];
+const HTML_LANG: Record<Lang, string> = { en: "en", uk: "uk", ru: "ru", de: "de", cs: "cs" };
 
 type Translation = {
   badge: string;
@@ -62,6 +65,7 @@ type Translation = {
   noRelevantLaw: string;
   retrievalOff: string;
   disclaimer: string;
+  riskProfile: string;
 };
 
 type RiskItem = {
@@ -142,6 +146,7 @@ const translations: Record<Lang, Translation> = {
     noRelevantLaw: "No relevant section was found in the law corpus, so no risks are reported.",
     retrievalOff: "Law search is not connected; findings cannot be cited and are hidden.",
     disclaimer: "LegisFlow highlights possible risks for review by a qualified person. It does not give legal advice.",
+    riskProfile: "RISK PROFILE",
   },
   uk: {
     badge: "LEGAL AI WORKSPACE",
@@ -193,6 +198,107 @@ const translations: Record<Lang, Translation> = {
     noRelevantLaw: "У базі законів не знайдено відповідного розділу, тому ризики не наводяться.",
     retrievalOff: "Пошук законів не підключено; висновки без цитат приховано.",
     disclaimer: "LegisFlow виділяє можливі ризики для перевірки кваліфікованою особою. Це не юридична консультація.",
+    riskProfile: "ПРОФІЛЬ РИЗИКІВ",
+  },
+  ru: {
+    badge: "LEGAL AI WORKSPACE",
+    title: "LegisFlow",
+    subtitle:
+      "AI-агент юридического комплаенса для договоров, HR-документов и внутренних политик. Загрузите файл или вставьте текст, проверьте содержимое и получите структурированный отчёт о рисках.",
+    supportedFiles: "ПОДДЕРЖИВАЕМЫЕ ФАЙЛЫ",
+    aiOutput: "РЕЗУЛЬТАТ AI",
+    useCase: "ПРИМЕНЕНИЕ",
+    analyzeDocument: "Анализ документа",
+    dropFile: "Перетащите файл или нажмите для загрузки",
+    dropHint:
+      "Подходит для договоров, NDA, HR-политик, сервисных соглашений, DPA и документов поставщиков.",
+    selected: "Выбрано",
+    optionalText: "Текст для анализа",
+    optionalTextPlaceholder:
+      "Вставьте текст договора или добавьте контекст для юридической проверки...",
+    runReview: "Запустить юридическую проверку",
+    documentView: "Просмотр документа",
+    extractedText: "Предпросмотр загруженного или проанализированного текста.",
+    riskAssessment: "AI-оценка рисков",
+    structuredFindings: "Структурированные выводы для юридической и бизнес-проверки.",
+    documentType: "ТИП ДОКУМЕНТА",
+    issuesDetected: "НАЙДЕНО ПРОБЛЕМ",
+    chunksAnalyzed: "ПРОАНАЛИЗИРОВАНО ЧАСТЕЙ",
+    quickAssessment: "КРАТКАЯ ОЦЕНКА",
+    recommendation: "РЕКОМЕНДАЦИЯ",
+    noAnalysis:
+      "Анализа пока нет. Загрузите файл или вставьте текст и запустите проверку.",
+    medium: "СРЕДНИЙ",
+    high: "ВЫСОКИЙ",
+    low: "НИЗКИЙ",
+    legal: "Юридические, HR и SMB процессы",
+    aiStructured: "Structured JSON + анализ рисков",
+    fileTypes: "PDF, DOCX, TXT",
+    analyzing: "Анализирую...",
+    ready: "Готово к проверке",
+    noPreview: "Содержимое ещё не загружено.",
+    fileAttached: "Файл прикреплён",
+    extractedTextLabel: "Извлечённый текст",
+    uploadRequired: "Сначала загрузите файл или вставьте текст.",
+    unknownError: "Во время анализа что-то пошло не так.",
+    summaryFallback:
+      "Документ обработан, но модель не вернула краткий вывод.",
+    citations: "ЦИТИРУЕМОЕ ЗАКОНОДАТЕЛЬСТВО",
+    citationsHint: "Разделы официального текста, на которые опираются выводы.",
+    noRelevantLaw: "В базе законов не найден подходящий раздел, поэтому риски не указаны.",
+    retrievalOff: "Поиск по законам не подключён; выводы без цитат скрыты.",
+    disclaimer: "LegisFlow выделяет возможные риски для проверки квалифицированным специалистом. Это не юридическая консультация.",
+    riskProfile: "ПРОФИЛЬ РИСКОВ",
+  },
+  de: {
+    badge: "LEGAL AI WORKSPACE",
+    title: "LegisFlow",
+    subtitle:
+      "KI-Agent für rechtliche Compliance von Verträgen, HR-Dokumenten und Richtlinien. Datei hochladen oder Text einfügen, Inhalt prüfen und eine strukturierte Risikobewertung erstellen.",
+    supportedFiles: "UNTERSTÜTZTE DATEIEN",
+    aiOutput: "KI-AUSGABE",
+    useCase: "EINSATZBEREICH",
+    analyzeDocument: "Dokument analysieren",
+    dropFile: "Datei ablegen oder zum Hochladen klicken",
+    dropHint:
+      "Geeignet für Verträge, NDAs, HR-Richtlinien, Dienstleistungsverträge, AVVs und Lieferantendokumente.",
+    selected: "Ausgewählt",
+    optionalText: "Text zur Analyse",
+    optionalTextPlaceholder:
+      "Vertragstext einfügen oder Kontext für die rechtliche Prüfung ergänzen...",
+    runReview: "Rechtliche Prüfung starten",
+    documentView: "Dokumentansicht",
+    extractedText: "Vorschau des hochgeladenen oder analysierten Inhalts.",
+    riskAssessment: "KI-Risikobewertung",
+    structuredFindings: "Strukturierte Ergebnisse für rechtliche und geschäftliche Prüfung.",
+    documentType: "DOKUMENTTYP",
+    issuesDetected: "GEFUNDENE PROBLEME",
+    chunksAnalyzed: "ANALYSIERTE ABSCHNITTE",
+    quickAssessment: "KURZBEWERTUNG",
+    recommendation: "EMPFEHLUNG",
+    noAnalysis:
+      "Noch keine Analyse. Datei hochladen oder Text einfügen und die Prüfung starten.",
+    medium: "MITTEL",
+    high: "HOCH",
+    low: "NIEDRIG",
+    legal: "Recht, HR, KMU-Prozesse",
+    aiStructured: "Structured JSON + Risikoprüfung",
+    fileTypes: "PDF, DOCX, TXT",
+    analyzing: "Analysiere...",
+    ready: "Bereit zur Prüfung",
+    noPreview: "Noch kein Inhalt geladen.",
+    fileAttached: "Datei angehängt",
+    extractedTextLabel: "Extrahierter Text",
+    uploadRequired: "Bitte zuerst eine Datei hochladen oder Text einfügen.",
+    unknownError: "Bei der Analyse ist ein Fehler aufgetreten.",
+    summaryFallback:
+      "Das Dokument wurde verarbeitet, aber das Modell hat keine Zusammenfassung geliefert.",
+    citations: "ZITIERTE RECHTSVORSCHRIFTEN",
+    citationsHint: "Abschnitte des amtlichen Textes, auf die sich die Ergebnisse stützen.",
+    noRelevantLaw: "Im Rechtskorpus wurde kein passender Abschnitt gefunden, daher werden keine Risiken angegeben.",
+    retrievalOff: "Die Rechtssuche ist nicht verbunden; Ergebnisse ohne Zitat werden ausgeblendet.",
+    disclaimer: "LegisFlow zeigt mögliche Risiken zur Prüfung durch eine qualifizierte Person auf. Es handelt sich nicht um Rechtsberatung.",
+    riskProfile: "RISIKOPROFIL",
   },
   cs: {
     badge: "LEGAL AI WORKSPACE",
@@ -243,6 +349,7 @@ const translations: Record<Lang, Translation> = {
     noRelevantLaw: "V korpusu předpisů nebylo nalezeno relevantní ustanovení, proto nejsou uvedena žádná rizika.",
     retrievalOff: "Vyhledávání v předpisech není připojeno; zjištění bez citace jsou skryta.",
     disclaimer: "LegisFlow upozorňuje na možná rizika k posouzení kvalifikovanou osobou. Nejde o právní poradenství.",
+    riskProfile: "PROFIL RIZIK",
   },
 };
 
@@ -253,8 +360,16 @@ function getSeverityStyle(severity: Severity) {
   if (severity === "Medium") {
     return "border-amber-200 bg-amber-50 text-amber-700";
   }
-  return "border-zinc-200 bg-zinc-100 text-zinc-700";
+  return "border-sky-200 bg-sky-50 text-sky-700";
 }
+
+// One palette for badges, card accents, the profile bar and document highlights (globals.css).
+const SEVERITY_ACCENT: Record<Severity, string> = {
+  High: "bg-rose-500",
+  Medium: "bg-amber-400",
+  Low: "bg-sky-400",
+};
+const SEVERITIES: Severity[] = ["High", "Medium", "Low"];
 
 function getSeverityLabel(severity: Severity, t: Translation) {
   if (severity === "High") return t.high;
@@ -280,6 +395,10 @@ function extractAnalysis(payload: any): AnalysisResult {
 export default function Page() {
   const [lang, setLang] = useState<Lang>("en");
   const t: Translation = useMemo(() => translations[lang], [lang]);
+
+  useEffect(() => {
+    document.documentElement.lang = HTML_LANG[lang]; // screen readers and hyphenation follow the UI language
+  }, [lang]);
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [noteText, setNoteText] = useState("");
@@ -340,6 +459,7 @@ export default function Page() {
       if (noteText.trim()) {
         formData.append("documentText", noteText.trim());
       }
+      formData.append("language", lang);
 
       const res = await fetch("/api/analyze", {
         method: "POST",
@@ -368,6 +488,7 @@ export default function Page() {
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="relative min-h-screen overflow-hidden bg-white text-black">
       <AnimatedBackground />
 
@@ -386,7 +507,7 @@ export default function Page() {
                   {t.badge}
                 </div>
 
-                <h1 className="mt-4 text-4xl font-semibold tracking-[-0.04em] text-zinc-950 md:text-6xl">
+                <h1 className="mt-4 text-4xl font-extralight tracking-[-0.04em] text-zinc-950 md:text-6xl">
                   {t.title}
                 </h1>
 
@@ -396,15 +517,11 @@ export default function Page() {
               </div>
 
               <div className="inline-flex w-fit items-center gap-1 rounded-2xl border border-black/8 bg-white/85 p-1.5">
-                <LanguageButton lang={lang} current="en" onClick={setLang}>
-                  EN
-                </LanguageButton>
-                <LanguageButton lang={lang} current="uk" onClick={setLang}>
-                  UA
-                </LanguageButton>
-                <LanguageButton lang={lang} current="cs" onClick={setLang}>
-                  CZ
-                </LanguageButton>
+                {LANGS.map(([code, label]) => (
+                  <LanguageButton key={code} lang={code} current={lang} onClick={setLang}>
+                    {label}
+                  </LanguageButton>
+                ))}
               </div>
             </div>
           </div>
@@ -425,7 +542,7 @@ export default function Page() {
           <div className="rounded-[32px] border border-black/6 bg-white/85 p-5 shadow-[0_18px_60px_rgba(0,0,0,0.05)] backdrop-blur-xl">
             <div className="mb-4 flex items-center gap-2.5">
               <UploadCloud className="h-5 w-5 text-zinc-700" />
-              <h2 className="text-xl font-semibold text-zinc-950">
+              <h2 className="text-xl font-light text-zinc-950">
                 {t.analyzeDocument}
               </h2>
             </div>
@@ -500,7 +617,7 @@ export default function Page() {
 
           <div className="rounded-[32px] border border-black/6 bg-white/85 p-5 shadow-[0_18px_60px_rgba(0,0,0,0.05)] backdrop-blur-xl">
             <div className="mb-4">
-              <h2 className="text-xl font-semibold text-zinc-950">
+              <h2 className="text-xl font-light text-zinc-950">
                 {t.documentView}
               </h2>
               <p className="mt-1 max-w-[42ch] text-sm leading-6 text-zinc-500">
@@ -531,7 +648,7 @@ export default function Page() {
           <div className="rounded-[32px] border border-black/6 bg-white/85 p-5 shadow-[0_18px_60px_rgba(0,0,0,0.05)] backdrop-blur-xl">
             <div className="mb-5 flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-xl font-semibold text-zinc-950">
+                <h2 className="text-xl font-light text-zinc-950">
                   {t.riskAssessment}
                 </h2>
                 <p className="mt-1 max-w-[42ch] text-sm leading-6 text-zinc-500">
@@ -541,7 +658,7 @@ export default function Page() {
 
               {analysis?.risks?.length ? (
                 <div
-                  className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold tracking-[0.2em] ${
+                  className={`rounded-full border px-3 py-1.5 text-[11px] font-medium tracking-[0.2em] ${
                     analysis.risks.some((r) => r.severity === "High")
                       ? getSeverityStyle("High")
                       : analysis.risks.some((r) => r.severity === "Medium")
@@ -579,6 +696,8 @@ export default function Page() {
                   />
                 </div>
 
+                {analysis.risks.length > 0 && <RiskProfile risks={analysis.risks} t={t} />}
+
                 <div className="rounded-[24px] border border-zinc-200/90 bg-white/70 p-4">
                   <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.24em] text-zinc-500">
                     {t.quickAssessment}
@@ -595,16 +714,18 @@ export default function Page() {
                         key={`${risk.reason}-${idx}`}
                         initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.24, delay: idx * 0.05 }}
-                        className="rounded-[26px] border border-zinc-200 bg-white p-5 shadow-[0_10px_30px_rgba(0,0,0,0.04)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_rgba(0,0,0,0.07)]"
+                        transition={{ type: "spring", stiffness: 260, damping: 24, delay: idx * 0.06 }}
+                        whileHover={{ y: -3 }}
+                        className="relative overflow-hidden rounded-[26px] border border-zinc-200 bg-white p-5 pl-6 shadow-[0_10px_30px_rgba(0,0,0,0.04)] transition-shadow duration-300 hover:shadow-[0_16px_34px_rgba(0,0,0,0.07)]"
                       >
+                        <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-1.5 ${SEVERITY_ACCENT[risk.severity] ?? SEVERITY_ACCENT.Low}`} />
                         <div className="mb-3 flex items-start justify-between gap-3">
-                          <p className="max-w-[34ch] text-sm font-semibold leading-6 text-zinc-900">
+                          <p className="max-w-[34ch] text-sm font-medium leading-6 text-zinc-900">
                             {risk.reason}
                           </p>
 
                           <span
-                            className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold tracking-[0.2em] ${getSeverityStyle(
+                            className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium tracking-[0.2em] ${getSeverityStyle(
                               risk.severity
                             )}`}
                           >
@@ -617,7 +738,7 @@ export default function Page() {
                         </div>
 
                         <div className="mt-3 rounded-[18px] border border-emerald-200 bg-emerald-50 p-4">
-                          <div className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-700">
+                          <div className="mb-2 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.24em] text-emerald-700">
                             <CheckCircle2 className="h-4 w-4" />
                             {t.recommendation}
                           </div>
@@ -662,7 +783,7 @@ export default function Page() {
                             href={c.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-900 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+                            className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-900 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
                           >
                             {citationLabel(c)}
                             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -686,6 +807,39 @@ export default function Page() {
           </div>
         </motion.section>
       </motion.main>
+    </div>
+    </MotionConfig>
+  );
+}
+
+function RiskProfile({ risks, t }: { risks: RiskItem[]; t: Translation }) {
+  const counts = SEVERITIES.map((sev) => ({ sev, n: risks.filter((r) => r.severity === sev).length }));
+  return (
+    <div className="rounded-[24px] border border-zinc-200/90 bg-white/70 p-4">
+      <div className="mb-3 text-[11px] font-medium uppercase tracking-[0.24em] text-zinc-500">{t.riskProfile}</div>
+      <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-zinc-100" role="img"
+        aria-label={counts.map(({ sev, n }) => `${getSeverityLabel(sev, t)}: ${n}`).join(", ")}>
+        {counts.map(({ sev, n }, i) =>
+          n ? (
+            <motion.div
+              key={sev}
+              className={SEVERITY_ACCENT[sev]}
+              initial={{ width: 0 }}
+              animate={{ width: `${(n / risks.length) * 100}%` }}
+              transition={{ duration: 0.8, delay: 0.15 + i * 0.12, ease: [0.22, 1, 0.36, 1] }}
+            />
+          ) : null,
+        )}
+      </div>
+      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-zinc-600">
+        {counts.map(({ sev, n }) => (
+          <li key={sev} className="inline-flex items-center gap-2">
+            <span aria-hidden="true" className={`h-2 w-2 rounded-full ${SEVERITY_ACCENT[sev]}`} />
+            <span className="tracking-[0.16em]">{getSeverityLabel(sev, t)}</span>
+            <span className="font-medium tabular-nums text-zinc-900">{n}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -723,6 +877,7 @@ function LanguageButton({
   return (
     <button
       onClick={() => onClick(lang)}
+      aria-pressed={active}
       className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition ${
         active
           ? "bg-black text-white"
@@ -741,7 +896,7 @@ function InfoCard({ title, value }: { title: string; value: string }) {
       <div className="text-[11px] font-medium uppercase tracking-[0.24em] text-zinc-500">
         {title}
       </div>
-      <div className="mt-2 text-lg font-semibold text-zinc-950">{value}</div>
+      <div className="mt-2 text-lg font-medium text-zinc-950">{value}</div>
     </div>
   );
 }
@@ -752,7 +907,7 @@ function MetricCard({ title, value }: { title: string; value: string }) {
       <div className="text-[11px] font-medium uppercase tracking-[0.22em] text-zinc-500">
         {title}
       </div>
-      <div className="mt-2 text-[15px] font-semibold leading-7 text-zinc-950">
+      <div className="mt-2 text-[15px] font-medium leading-7 text-zinc-950">
         {value}
       </div>
     </div>

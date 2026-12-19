@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildLawQueries, collectCitations, formatLawContext, keepSupportedRisks, type Findings } from '@/lib/analysis';
+import { buildLawQueries, collectCitations, formatLawContext, keepSupportedRisks, languageRule, type Findings } from '@/lib/analysis';
 import type { LawChunk } from '@/lib/retrieval';
 
 const chunk = (id: string, score: number, extra: Partial<LawChunk> = {}): LawChunk => ({
@@ -62,5 +62,14 @@ describe('keepSupportedRisks', () => {
 
   it('drops everything when retrieval found nothing', () => {
     expect(keepSupportedRisks(findings, []).risks).toEqual([]);
+  });
+});
+
+describe('languageRule', () => {
+  it('names the chosen output language and falls back to English for unknown codes', () => {
+    expect(languageRule('de')).toContain('in German');
+    expect(languageRule('ru')).toContain('in Russian');
+    expect(languageRule('<script>')).toContain('in English');
+    expect(languageRule(null)).toContain('in English');
   });
 });

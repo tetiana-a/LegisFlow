@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildLawQueries, collectCitations, formatLawContext, keepSupportedRisks, languageRule, MAX_QUERIES, type Findings } from '@/lib/analysis';
+import { buildLawQueries, collectCitations, formatLawContext, keepSupportedRisks, languageRule, MAX_QUERIES, SYSTEM_PROMPT, type Findings } from '@/lib/analysis';
 import type { LawChunk } from '@/lib/retrieval';
 
 const chunk = (id: string, score: number, extra: Partial<LawChunk> = {}): LawChunk => ({
@@ -56,6 +56,7 @@ describe('formatLawContext', () => {
 describe('keepSupportedRisks', () => {
   const findings: Findings = {
     documentType: 'Employment contract',
+    documentLanguage: 'Czech',
     summary: '',
     noRelevantLaw: false,
     risks: [
@@ -63,6 +64,7 @@ describe('keepSupportedRisks', () => {
       { clause: 'b', reason: 'r', severity: 'Low', suggestion: 's', citations: ['C7'] },
       { clause: 'c', reason: 'r', severity: 'Low', suggestion: 's', citations: [] },
     ],
+    observations: [],
   };
 
   it('drops risks without a retrieved citation and strips unknown ids', () => {
@@ -83,5 +85,15 @@ describe('languageRule', () => {
     expect(languageRule('ru')).toContain('in Russian');
     expect(languageRule('<script>')).toContain('in English');
     expect(languageRule(null)).toContain('in English');
+  });
+  it('keeps quotes verbatim in the document language', () => {
+    expect(languageRule('uk')).toMatch(/"quote" verbatim/);
+  });
+});
+
+describe('SYSTEM_PROMPT', () => {
+  it('forbids law references in observations', () => {
+    expect(SYSTEM_PROMPT).toMatch(/observations/);
+    expect(SYSTEM_PROMPT).toMatch(/never name, number or cite a law/i);
   });
 });

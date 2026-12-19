@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { generateObject } from "ai";
 import { extractDocumentText, normalizeText } from "@/lib/extract-text";
 import { searchLaw } from "@/lib/retrieval";
-import { analysisModel } from "@/lib/model";
+import { analysisModel, canReadPdf, transcribePdf } from "@/lib/model";
 import {
   DISCLAIMER,
   SYSTEM_PROMPT,
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
     let text = typeof extraText === "string" ? normalizeText(extraText) : "";
     if (file instanceof File && file.size > 0) {
       const bytes = Buffer.from(await file.arrayBuffer());
-      text = [text, await extractDocumentText(file.name, bytes)].filter(Boolean).join("\n\n");
+      text = [text, await readFile(file.name, bytes)].filter(Boolean).join("\n\n");
     }
 
     if (!text) {
@@ -54,6 +54,8 @@ export async function POST(req: Request) {
       risks,
       citations: citations.filter((c) => cited.has(c.id)),
       noRelevantLaw: citations.length === 0 || object.noRelevantLaw,
+      observations: object.observations,
+      documentLanguage: object.documentLanguage,
       unsupportedFindingsDropped: dropped,
       retrievalAvailable,
       extractedText: text,
@@ -65,4 +67,17 @@ export async function POST(req: Request) {
       { status: 500 },
     );
   }
+}
+
+/** PDF text layers can be empty or broken (scans, fonts without a character map); the model reads those. */
+async function readFile(name: string, bytes: Buffer): Promise<string> {
+  if (canReadPdf() && name.toLowerCase().endsWith(".pdf")) {
+    try {
+      const text = normalizeText(await transcribePdf(bytes));
+      if (text) return text;
+    } catch {
+      // fall back to the text layer below
+    }
+  }
+  return extractDocumentText(name, bytes);
 }

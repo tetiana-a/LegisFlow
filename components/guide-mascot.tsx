@@ -1,12 +1,12 @@
 "use client";
-
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { X } from "lucide-react";
-
-export type GuideStep = "start" | "run" | "loading" | "high" | "review" | "nolaw";
+import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowDownRight, Volume2, VolumeX, X } from "lucide-react";
+export type GuideStep =
+  "start" | "run" | "loading" | "high" | "review" | "nolaw" | "error";
 
 type Props = {
+  lang: keyof typeof labels;
   step: GuideStep;
   hints: Record<GuideStep, string>;
   name: string;
@@ -14,80 +14,198 @@ type Props = {
   showLabel: string;
 };
 
-// Spots along the bottom edge (percent of viewport width) so the guide never covers the panels.
-const SPOTS = [6, 46, 82];
+const labels = {
+  en: ["en-US", "Voice", "Mute", "Show me", "Voice unavailable"],
+  uk: ["uk-UA", "Озвучити", "Вимкнути звук", "Показати", "Голос недоступний"],
+  ru: ["ru-RU", "Озвучить", "Выключить звук", "Показать", "Голос недоступен"],
+  de: ["de-DE", "Vorlesen", "Ton aus", "Zeigen", "Stimme nicht verfügbar"],
+  cs: ["cs-CZ", "Přečíst", "Ztišit", "Ukázat", "Hlas není dostupný"],
+};
+const targets = {
+  start: "#guide-text",
+  run: "#guide-run",
+  loading: "",
+  error: "#guide-error",
+  review: "[data-guide-risk], #observations-heading",
+  high: '[data-guide-risk="High"]',
+  nolaw: "#guide-text",
+};
 
-/** Friendly animated guide: hops between spots and explains the next step. */
-export function GuideMascot({ step, hints, name, closeLabel, showLabel }: Props) {
-  const [spot, setSpot] = useState(SPOTS.length - 1);
+export function GuideMascot({
+  lang,
+  step,
+  hints,
+  name,
+  closeLabel,
+  showLabel,
+}: Props) {
   const [open, setOpen] = useState(true);
-
+  const [voice, setVoice] = useState(false);
+  const [talk, setTalk] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const active = useRef<SpeechSynthesisUtterance | null>(null);
+  const still = useReducedMotion();
+  useEffect(() => setFailed(false), [lang, open]);
+  const [locale, listen, mute, show, unavailable] = labels[lang];
+  const hint = hints[step];
   useEffect(() => {
-    const id = setInterval(() => setSpot((s) => (s + 1) % SPOTS.length), 9000);
-    return () => clearInterval(id);
-  }, []);
-
-  useEffect(() => setOpen(true), [step]); // a new step re-opens the bubble
-
-  const onRight = SPOTS[spot] > 50;
-
+    if (!voice || !open) return;
+    setFailed(false);
+    const fail = () => {
+      setFailed(true);
+      setVoice(false);
+    };
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+      fail();
+      return;
+    }
+    const synth = window.speechSynthesis;
+    const line = new SpeechSynthesisUtterance(hint);
+    line.lang = locale;
+    const local = synth
+      .getVoices()
+      .find((v) => v.localService && v.lang.split(/[-_]/)[0] === lang);
+    if (local) line.voice = local;
+    active.current = line;
+    line.onstart = () => {
+      if (active.current === line) setTalk(true);
+    };
+    line.onend = () => {
+      if (active.current === line) {
+        active.current = null;
+        setTalk(false);
+      }
+    };
+    line.onerror = () => {
+      if (active.current === line) {
+        active.current = null;
+        setTalk(false);
+        fail();
+      }
+    };
+    try {
+      synth.speak(line);
+    } catch {
+      active.current = null;
+      fail();
+    }
+    return () => {
+      if (active.current === line) {
+        active.current = null;
+        synth.cancel();
+        setTalk(false);
+      }
+    };
+  }, [voice, open, hint, locale, lang]);
+  function toggle() {
+    setVoice(false);
+    setOpen(!open);
+  }
+  function point() {
+    const el = document.querySelector<HTMLElement>(targets[step]);
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({
+      block: "center",
+      behavior: still ? "instant" : "smooth",
+    });
+    if (!still)
+      el.animate(
+        [
+          { boxShadow: "0 0 0 4px #10b98177" },
+          { boxShadow: "0 0 0 0 transparent" },
+        ],
+        { duration: 1400 },
+      );
+  }
   return (
-    <motion.aside
+    <aside
       aria-label={name}
-      className="pointer-events-none fixed bottom-4 z-50 hidden md:block"
-      initial={false}
-      animate={{ left: `${SPOTS[spot]}vw` }}
-      transition={{ type: "spring", stiffness: 60, damping: 14 }}
-      style={{ x: onRight ? "-60%" : "0%" }}
+      className="mb-4 overflow-hidden rounded-3xl border border-emerald-900/10 bg-gradient-to-br from-emerald-50 via-white to-slate-50"
     >
-      <div className={`flex items-end gap-2 ${onRight ? "flex-row-reverse" : ""}`}>
-        <motion.button
+      <div className="flex items-center gap-2 p-2">
+        <button
           type="button"
-          onClick={() => setOpen((o) => !o)}
-          aria-label={open ? closeLabel : showLabel}
           aria-expanded={open}
-          className="pointer-events-auto relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-900 rounded-full"
-          animate={{ y: [0, -22, 0, -8, 0] }}
-          transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 1.2, ease: "easeOut" }}
-          whileHover={{ scale: 1.08, rotate: onRight ? -4 : 4 }}
+          aria-label={open ? closeLabel : showLabel}
+          onClick={toggle}
+          className="shrink-0 rounded-2xl focus-visible:outline-emerald-700"
         >
-          <Officer facingLeft={onRight} />
-        </motion.button>
-
-        <AnimatePresence mode="wait">
-          {open && (
-            <motion.div
-              key={step}
-              role="status"
-              aria-live="polite"
-              initial={{ opacity: 0, y: 10, scale: 0.92 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 6, scale: 0.95 }}
-              transition={{ type: "spring", stiffness: 320, damping: 24 }}
-              className="pointer-events-auto mb-14 max-w-[260px] rounded-2xl border border-black/5 bg-white/95 p-3.5 pr-8 text-[13px] font-light leading-5 text-zinc-800 shadow-[0_18px_50px_rgba(15,23,42,0.14)] backdrop-blur-xl"
-            >
-              <div className="mb-1 text-[10px] font-medium uppercase tracking-[0.22em] text-indigo-600">{name}</div>
-              {hints[step]}
+          {open ? (
+            <Officer talk={talk} still={!!still} busy={step === "loading"} />
+          ) : (
+            <span className="flex items-center gap-2 px-2 py-1 text-xs font-medium text-emerald-900">
+              <span aria-hidden>✦</span>
+              {name} · {showLabel}
+            </span>
+          )}
+        </button>
+        {open && (
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between">
+              <strong className="text-[11px] uppercase tracking-widest text-emerald-800">
+                {name}
+              </strong>
               <button
                 type="button"
-                onClick={() => setOpen(false)}
                 aria-label={closeLabel}
-                className="absolute right-2 top-2 rounded-full p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+                className="rounded-full p-2 text-slate-600 hover:bg-slate-100"
+                onClick={toggle}
               >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                <X size={15} />
               </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </div>
+            <p
+              role="status"
+              aria-atomic="true"
+              className="pr-1 text-sm leading-5 text-slate-800"
+            >
+              {hint}
+            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 text-xs font-medium">
+              <button
+                type="button"
+                onClick={() => setVoice(!voice)}
+                aria-pressed={voice}
+                className="inline-flex items-center gap-1 rounded-full bg-emerald-900 px-3 py-2 text-white hover:bg-emerald-800"
+              >
+                {voice ? <VolumeX size={14} /> : <Volume2 size={14} />}
+                {voice ? mute : listen}
+              </button>
+              {targets[step] && (
+                <button
+                  type="button"
+                  onClick={point}
+                  className="inline-flex items-center gap-1 rounded-full px-1 py-2 text-emerald-900 hover:underline"
+                >
+                  {show}
+                  <ArrowDownRight size={14} />
+                </button>
+              )}
+              {failed && (
+                <span role="alert" className="text-amber-900">
+                  {unavailable}
+                </span>
+              )}
+            </div>
+          </div>
+        )}
       </div>
-    </motion.aside>
+    </aside>
   );
 }
-
 /** Small officer drawn in SVG with gradients and a ground shadow for a 3D look. No real agency insignia. */
-function Officer({ facingLeft }: { facingLeft: boolean }) {
+function Officer({
+  talk,
+  still,
+  busy,
+}: {
+  talk: boolean;
+  still: boolean;
+  busy: boolean;
+}) {
   return (
-    <svg width="78" height="104" viewBox="0 0 78 104" aria-hidden="true" style={{ transform: facingLeft ? "scaleX(-1)" : undefined }}>
+    <svg width="74" height="100" viewBox="0 0 78 104" aria-hidden="true">
       <defs>
         <radialGradient id="gm-skin" cx="40%" cy="35%" r="70%">
           <stop offset="0%" stopColor="#ffe3cf" />
@@ -112,30 +230,102 @@ function Officer({ facingLeft }: { facingLeft: boolean }) {
       <rect x="42" y="76" width="9" height="18" rx="4" fill="#141c55" />
       <ellipse cx="31" cy="95" rx="7" ry="3.5" fill="#0b0f2e" />
       <ellipse cx="47" cy="95" rx="7" ry="3.5" fill="#0b0f2e" />
-      {/* body */}
-      <rect x="18" y="46" width="42" height="36" rx="14" fill="url(#gm-uniform)" />
-      <path d="M33 47 L39 58 L45 47" fill="#e8ecff" />
-      <path d="M37 52 L39 62 L41 52 Z" fill="#141c55" />
-      <circle cx="51" cy="58" r="4.5" fill="url(#gm-gold)" />
-      <rect x="18" y="72" width="42" height="5" rx="2" fill="#0b0f2e" />
-      {/* waving arm */}
-      <rect x="57" y="40" width="8" height="22" rx="4" fill="url(#gm-uniform)" transform="rotate(-28 61 51)" />
-      <circle cx="68" cy="38" r="5" fill="url(#gm-skin)" />
-      <rect x="12" y="50" width="8" height="22" rx="4" fill="url(#gm-uniform)" />
-      {/* head */}
-      <circle cx="39" cy="32" r="15" fill="url(#gm-skin)" />
-      <circle cx="33.5" cy="33" r="1.9" fill="#1f2937" />
-      <circle cx="44.5" cy="33" r="1.9" fill="#1f2937" />
-      <circle cx="34.1" cy="32.4" r="0.6" fill="#fff" />
-      <circle cx="45.1" cy="32.4" r="0.6" fill="#fff" />
-      <path d="M34 39 Q39 43 44 39" stroke="#9a3d2a" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-      <circle cx="30" cy="38" r="2.2" fill="#ff9aa2" opacity="0.5" />
-      <circle cx="48" cy="38" r="2.2" fill="#ff9aa2" opacity="0.5" />
-      {/* cap */}
-      <path d="M22 24 Q39 6 56 24 Z" fill="url(#gm-cap)" />
-      <rect x="21" y="22" width="36" height="6" rx="3" fill="#0b0f2e" />
-      <path d="M24 27 Q39 33 56 27 L58 30 Q39 37 22 30 Z" fill="#0b0f2e" />
-      <path d="M39 12 l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="url(#gm-gold)" />
+      <motion.g
+        animate={{ y: still ? 0 : [0, -2, 0] }}
+        transition={{ duration: 3, repeat: Infinity }}
+      >
+        <rect
+          x="18"
+          y="46"
+          width="42"
+          height="36"
+          rx="14"
+          fill="url(#gm-uniform)"
+        />
+        <path d="M33 47 L39 58 L45 47" fill="#e8ecff" />
+        <path d="M37 52 L39 62 L41 52 Z" fill="#141c55" />
+        <circle cx="51" cy="58" r="4.5" fill="url(#gm-gold)" />
+        <rect x="18" y="72" width="42" height="5" rx="2" fill="#0b0f2e" />
+        <motion.g
+          style={{ transformOrigin: "59px 60px" }}
+          animate={{ rotate: still ? 0 : busy ? -10 : [0, 6, -14, 5, 0, 0] }}
+          transition={{
+            duration: 4,
+            times: [0, 0.09, 0.16, 0.23, 0.3, 1],
+            repeat: Infinity,
+          }}
+        >
+          <rect
+            x="57"
+            y="40"
+            width="8"
+            height="22"
+            rx="4"
+            fill="url(#gm-uniform)"
+            transform="rotate(25 61 51)"
+          />
+          <circle cx="67" cy="39" r="5" fill="url(#gm-skin)" />
+        </motion.g>
+        <rect
+          x="12"
+          y="50"
+          width="8"
+          height="22"
+          rx="4"
+          fill="url(#gm-uniform)"
+        />
+        {/* head */}
+        <circle cx="39" cy="32" r="15" fill="url(#gm-skin)" />
+        <motion.g
+          style={{ transformOrigin: "39px 33px" }}
+          animate={{ scaleY: still ? 1 : [1, 1, 0.08, 1, 1] }}
+          transition={{
+            duration: 4.7,
+            times: [0, 0.68, 0.7, 0.72, 1],
+            repeat: Infinity,
+          }}
+        >
+          <circle cx="33.5" cy="33" r="1.9" fill="#1f2937" />
+          <circle cx="44.5" cy="33" r="1.9" fill="#1f2937" />
+          <circle cx="34.1" cy="32.4" r="0.6" fill="#fff" />
+          <circle cx="45.1" cy="32.4" r="0.6" fill="#fff" />
+        </motion.g>
+        {talk && !still ? (
+          <motion.ellipse
+            cx="39"
+            cy="40"
+            rx="3.6"
+            ry="2"
+            fill="#843c35"
+            animate={{ scaleY: [0.35, 1.3, 0.5] }}
+            transition={{ duration: 0.31, repeat: Infinity }}
+          />
+        ) : (
+          <path
+            d="M34 39 Q39 43 44 39"
+            stroke="#9a3d2a"
+            strokeWidth="1.6"
+            fill="none"
+            strokeLinecap="round"
+          />
+        )}
+        <circle cx="30" cy="38" r="2.2" fill="#ff9aa2" opacity="0.5" />
+        <circle cx="48" cy="38" r="2.2" fill="#ff9aa2" opacity="0.5" />
+        {/* cap */}
+        <path d="M22 24 Q39 6 56 24 Z" fill="url(#gm-cap)" />
+        <rect x="21" y="22" width="36" height="6" rx="3" fill="#0b0f2e" />
+        <path d="M24 26 Q39 29 54 26 L56 28 Q39 32 22 28 Z" fill="#0b0f2e" />
+        <path
+          d="M39 12 l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z"
+          fill="url(#gm-gold)"
+        />
+        {busy && (
+          <g stroke="#192958" strokeWidth="2.4">
+            <path d="M53 40l9 10" />
+            <circle cx="46" cy="33" r="10" fill="#a5f3fc" fillOpacity=".35" />
+          </g>
+        )}
+      </motion.g>
     </svg>
   );
 }

@@ -3,9 +3,10 @@ import OpenAI from "openai";
 import mammoth from "mammoth";
 import pdfParse from "pdf-parse";
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY!,
-});
+// Created per request so `next build` works without OPENAI_API_KEY (e.g. in CI).
+function getOpenAI() {
+  return new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+}
 
 function cleanJsonString(input: string) {
   return input
@@ -77,7 +78,7 @@ Document:
 ${text}
 `;
 
-    const response = await openai.chat.completions.create({
+    const response = await getOpenAI().chat.completions.create({
       model: process.env.OPENAI_MODEL || "gpt-4o-mini",
       temperature: 0.2,
       messages: [
@@ -112,9 +113,9 @@ ${text}
         extractedText: text,
       });
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || "Server error" },
+      { error: error instanceof Error ? error.message : "Server error" },
       { status: 500 }
     );
   }

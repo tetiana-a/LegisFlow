@@ -3,8 +3,10 @@ import { generateObject } from "ai";
 import { extractDocumentText, normalizeText } from "@/lib/extract-text";
 import { searchLaw } from "@/lib/retrieval";
 import { analysisModel, canReadPdf, transcribePdf } from "@/lib/model";
+import { CitationPool, runAgent, type AgentStep } from "@/lib/agent";
 import {
   DISCLAIMER,
+  checkClauses,
   SYSTEM_PROMPT,
   buildLawQueries,
   collectCitations,
@@ -34,17 +36,29 @@ export async function POST(req: Request) {
     const queries = buildLawQueries(text);
     const resultSets = await Promise.all(queries.map((q) => searchLaw(q, 3)));
     const retrievalAvailable = resultSets.every((r) => r !== null);
-    const citations = collectCitations(resultSets.map((r) => r ?? []));
+    const pool = new CitationPool(collectCitations(resultSets.map((r) => r ?? [])));
+    const model = analysisModel();
+
+    // Agent step: the model may search the law again and read whole sections before reviewing.
+    let agentSteps: AgentStep[] = [];
+    let agentAvailable = true;
+    try {
+      agentSteps = await runAgent({ model, document: text, pool });
+    } catch {
+      agentAvailable = false; // the review still runs on the sections found in the first pass
+    }
+    const citations = pool.all();
 
     const { object } = await generateObject({
-      model: analysisModel(),
+      model,
       schema: findingsSchema,
       temperature: 0.2,
       system: `${SYSTEM_PROMPT}\n- ${languageRule(formData.get("language"))}`,
       prompt: `LAW SECTIONS:\n${formatLawContext(citations)}\n\n<document>\n${text}\n</document>`,
     });
 
-    const { risks, dropped } = keepSupportedRisks(object, citations);
+    const supported = keepSupportedRisks(object, citations);
+    const { risks, dropped: misquoted } = checkClauses(supported.risks, text);
     const cited = new Set(risks.flatMap((r) => r.citations));
 
     return NextResponse.json({
@@ -56,7 +70,10 @@ export async function POST(req: Request) {
       noRelevantLaw: citations.length === 0 || object.noRelevantLaw,
       observations: object.observations,
       documentLanguage: object.documentLanguage,
-      unsupportedFindingsDropped: dropped,
+      unsupportedFindingsDropped: supported.dropped,
+      misquotedFindingsDropped: misquoted,
+      agentSteps,
+      agentAvailable,
       retrievalAvailable,
       extractedText: text,
       disclaimer: DISCLAIMER,

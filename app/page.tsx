@@ -68,6 +68,7 @@ type Translation = {
   citationsHint: string;
   noRelevantLaw: string;
   retrievalOff: string;
+  agentSteps: string;
   disclaimer: string;
   riskProfile: string;
   guideName: string;
@@ -111,7 +112,10 @@ type AnalysisResult = {
   noRelevantLaw?: boolean;
   retrievalAvailable?: boolean;
   extractedText?: string;
+  agentSteps: AgentStep[];
 };
+
+type AgentStep = { tool: string; input: string; results: number; ms: number };
 
 const translations: Record<Lang, Translation> = {
   en: {
@@ -164,6 +168,7 @@ const translations: Record<Lang, Translation> = {
     citationsHint: "Sections of the official text that support the findings.",
     noRelevantLaw: "No relevant section was found in the law corpus, so no risks are reported.",
     retrievalOff: "Law search is not connected; findings cannot be cited and are hidden.",
+    agentSteps: "Agent research steps",
     disclaimer: "LegisFlow highlights possible risks for review by a qualified person. It does not give legal advice.",
     riskProfile: "RISK PROFILE",
     guideName: "Officer Lex",
@@ -230,6 +235,7 @@ const translations: Record<Lang, Translation> = {
     citationsHint: "Розділи офіційного тексту, на які спираються висновки.",
     noRelevantLaw: "У базі законів не знайдено відповідного розділу, тому ризики не наводяться.",
     retrievalOff: "Пошук законів не підключено; висновки без цитат приховано.",
+    agentSteps: "Кроки дослідження агента",
     disclaimer: "LegisFlow виділяє можливі ризики для перевірки кваліфікованою особою. Це не юридична консультація.",
     riskProfile: "ПРОФІЛЬ РИЗИКІВ",
     guideName: "Офіцер Лекс",
@@ -294,6 +300,7 @@ const translations: Record<Lang, Translation> = {
     citationsHint: "Разделы официального текста, на которые опираются выводы.",
     noRelevantLaw: "В базе законов не найден подходящий раздел, поэтому риски не указаны.",
     retrievalOff: "Поиск по законам не подключён; выводы без цитат скрыты.",
+    agentSteps: "Шаги исследования агента",
     disclaimer: "LegisFlow выделяет возможные риски для проверки квалифицированным специалистом. Это не юридическая консультация.",
     riskProfile: "ПРОФИЛЬ РИСКОВ",
     guideName: "Офицер Лекс",
@@ -358,6 +365,7 @@ const translations: Record<Lang, Translation> = {
     citationsHint: "Abschnitte des amtlichen Textes, auf die sich die Ergebnisse stützen.",
     noRelevantLaw: "Im Rechtskorpus wurde kein passender Abschnitt gefunden, daher werden keine Risiken angegeben.",
     retrievalOff: "Die Rechtssuche ist nicht verbunden; Ergebnisse ohne Zitat werden ausgeblendet.",
+    agentSteps: "Rechercheschritte des Agenten",
     disclaimer: "LegisFlow zeigt mögliche Risiken zur Prüfung durch eine qualifizierte Person auf. Es handelt sich nicht um Rechtsberatung.",
     riskProfile: "RISIKOPROFIL",
     guideName: "Officer Lex",
@@ -423,6 +431,7 @@ const translations: Record<Lang, Translation> = {
     citationsHint: "Ustanovení oficiálního textu, o která se zjištění opírají.",
     noRelevantLaw: "V korpusu předpisů nebylo nalezeno relevantní ustanovení, proto nejsou uvedena žádná rizika.",
     retrievalOff: "Vyhledávání v předpisech není připojeno; zjištění bez citace jsou skryta.",
+    agentSteps: "Kroky rešerše agenta",
     disclaimer: "LegisFlow upozorňuje na možná rizika k posouzení kvalifikovanou osobou. Nejde o právní poradenství.",
     riskProfile: "PROFIL RIZIK",
     guideName: "Strážník Lex",
@@ -476,6 +485,7 @@ function extractAnalysis(payload: any): AnalysisResult {
     noRelevantLaw: Boolean(data.noRelevantLaw),
     retrievalAvailable: data.retrievalAvailable !== false,
     extractedText: data.extractedText ?? "",
+    agentSteps: Array.isArray(data.agentSteps) ? data.agentSteps : [],
   };
 }
 
@@ -927,6 +937,21 @@ export default function Page() {
                       ))}
                     </ul>
                   </section>
+                )}
+
+                {analysis.agentSteps.length > 0 && (
+                  <details className="rounded-[24px] border border-zinc-200/90 bg-white/70 p-4 text-sm text-zinc-600">
+                    <summary className="cursor-pointer text-[11px] font-medium uppercase tracking-[0.24em] text-zinc-500">
+                      {t.agentSteps} ({analysis.agentSteps.length})
+                    </summary>
+                    <ol className="mt-3 space-y-1 font-mono text-xs">
+                      {analysis.agentSteps.map((s, i) => (
+                        <li key={i} className="break-words">
+                          {s.tool}(“{s.input}”) → {s.results} · {s.ms} ms
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
                 )}
 
                 <p className="text-xs leading-5 text-zinc-500">{t.disclaimer}</p>

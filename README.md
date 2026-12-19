@@ -13,36 +13,81 @@ This README only describes what exists in the code today; anything else is marke
 
 ## What works today
 
-- Upload a PDF, DOCX or TXT file, or paste text.
-- The API route (`app/api/analyze/route.ts`) extracts text with `pdf-parse` / `mammoth`
-  and sends the whole document to OpenAI in **one chat-completion call**, asking for JSON.
-- The model's JSON is parsed; if parsing fails, the raw reply is shown as the summary.
-- Risky clauses are highlighted in the document view. All document text and model output
-  is HTML-escaped first (`lib/highlight.ts`, unit-tested).
+- Upload a PDF, DOCX or TXT file, or paste text. Text is extracted with `pdf-parse` / `mammoth`
+  (`lib/extract-text.ts`).
+- **Retrieval over a real law corpus.** A Python service
+  (`services/retrieval`) chunks law texts by legal structure and serves hybrid search:
+  - Chunking follows the law's own structure: part → section (`§ 52`, `Article 6`) →
+    paragraph. Every chunk keeps its section number, heading and part/chapter path.
+  - Ranking fuses vector similarity (local multilingual embeddings via fastembed,
+    `paraphrase-multilingual-MiniLM-L12-v2`, no API cost) with Postgres full-text search
+    (accent-insensitive), using reciprocal rank fusion.
+  - Results below a similarity threshold are dropped, so `POST /search` can answer
+    `found: false` instead of returning something irrelevant.
+  - `GET /sections/{source}/{section}` returns a whole section.
+- **Cited analysis.** The API route searches the law for each passage of the document, gives
+  the model the retrieved sections with ids (`C1`, `C2`…), and asks for structured output
+  (AI SDK `generateObject` + Zod). Any risk that does not cite a retrieved section is
+  dropped in code, not just by prompt. If nothing relevant is found, no risks are reported
+  and the UI says so.
+- The UI shows citation chips on each finding and a citations panel linking to the official
+  text. All document text and model output is HTML-escaped (`lib/highlight.ts`).
+
+### How retrieval is tested
+
+- Unit tests cover the chunker (Czech and EU layouts), BM25, RRF and the in-memory index,
+  the API, and the licence gate in ingestion. They use **synthetic** fixture texts, not
+  real law.
+- The same hybrid SQL that runs in production is tested against a real Postgres + pgvector
+  database in CI.
+- The corpus fetcher (`python -m retrieval.fetch`) is unit-tested on small samples of the
+  e-Sbírka and Official Journal formats.
+
+### Corpus and sample queries (run 2026-12-19, local Postgres 16 + pgvector)
+
+| Source | Version | Sections | Chunks |
+| --- | --- | --- | --- |
+| Czech Labour Code, 262/2006 Sb. (e-Sbírka open data) | consolidated, in force from 2026-11-01 | 430 | 1,177 |
+| GDPR, Regulation (EU) 2016/679 (Publications Office, OJ text) | OJ L 119, 4.5.2016 | 99 | 390 |
+
+`python -m retrieval.sample_queries` (10 questions in `data/sample_questions.yaml`, top 3):
+all 10 returned cited sections; the hand-picked expected section was in the top 3 for 7 of 10.
+The 3 misses: "výpovědní doba" (§ 51 not retrieved), an English question about the Czech
+non-compete clause (§ 310), and GDPR lawful bases (Article 6). This is a smoke test, not an
+eval: 10 questions with unverified labels. Licences and source URLs for each text are recorded
+in `data/sources.yaml`.
 
 ## Limitations
 
-These are true of the current code and are what the next phases address:
+These are true of the current code:
 
-- **No retrieval.** There is no vector search or law corpus. `lib/knowledge.ts` holds six
-  hand-written compliance notes that the API route does **not** use. Law references in the
-  output come from the model's own knowledge and are not verified.
-- **No citations.** Findings are not linked to a specific section of a law.
-- **No agent, no tool calling, no MCP.** It is a single prompt and a single LLM call.
-- **No evals.** Answer quality has not been measured. There are no accuracy numbers.
-- **No chunking.** Long documents are sent whole and can exceed the model's context.
-- **JSON is requested in the prompt, not enforced by a schema**, so malformed replies are
-  possible.
+- **Small corpus.** Only the Czech Labour Code and GDPR. The Labour Code text is the
+  consolidated version in force on 2026-12-19 (from 2026-11-01); a new version starts
+  2027-01-01 and the text must be re-fetched (`python -m retrieval.fetch`) and re-ingested.
+  e-Sbírka consolidated texts are informative; the promulgated text is binding.
+- **GDPR is the original Official Journal text;** later corrigenda are not applied.
+- **Long sections are truncated for embeddings.** The embedding model reads about 128 tokens,
+  so the vector side only sees the start of a long paragraph (full-text search sees all of
+  it). Cross-language retrieval (English question, Czech law) is weak in the sample run.
+- **Not yet deployed to Supabase.** Ingestion has been run against a local Postgres only.
+- **No evals.** Retrieval and answer quality have not been measured. The similarity
+  threshold (0.35) is a hand-picked starting value to be tuned in Phase 4. There are no
+  accuracy numbers.
+- **No agent, no MCP.** One retrieval step and one LLM call; the agent loop is Phase 2.
+- **Only the first 8 passages (~800 characters each) of a document are used as search
+  queries.** Long documents are still sent whole to the model.
 - **Upload hardening is missing:** `MAX_FILE_SIZE_MB` is not enforced yet, there is no
   MIME / magic-byte check, page limit, parsing timeout or rate limiting.
-- **No prompt-injection defence.** Instructions hidden inside an uploaded document could
-  influence the analysis.
-- **No auth, no storage, no deployment** described here is live.
+- **Prompt-injection defence is prompt-level only** (document wrapped and marked as
+  untrusted; unsupported findings dropped in code). It is not yet measured.
+- **No auth and no deployment.** The Supabase schema (with Row Level Security and
+  `organization_id` on tenant data) exists as a migration but is not deployed.
 
 ## Tech stack
 
 - Next.js 15, React 19, Tailwind CSS 4, Framer Motion
-- `openai` Node SDK (chat completions), `pdf-parse`, `mammoth`
+- Vercel AI SDK (`generateObject`) with OpenAI, Zod, `pdf-parse`, `mammoth`
+- Python 3.12, FastAPI, fastembed, psycopg, Postgres + pgvector (Supabase in production)
 - Tests: Vitest (TypeScript), pytest (Python)
 - CI: GitHub Actions — ESLint, `tsc --noEmit`, Vitest, `next build`, ruff and pytest
 
@@ -52,9 +97,11 @@ These are true of the current code and are what the next phases address:
 legisflow/
 ├─ app/                    Next.js App Router (UI + /api/analyze)
 ├─ components/
-├─ lib/                    extract-text, highlight, knowledge (unused), types
+├─ lib/                    extract-text, highlight, retrieval client, analysis helpers
 ├─ tests/                  Vitest unit tests
-├─ services/retrieval/     Python retrieval service (skeleton; Phase 1)
+├─ services/retrieval/     Python retrieval service (chunker, ranking, FastAPI)
+├─ supabase/migrations/    Postgres schema (pgvector, full-text, RLS)
+├─ data/                   sources.yaml (corpus + licences), sample questions
 ├─ .github/workflows/ci.yml
 ├─ SECURITY.md
 └─ .env.example
@@ -69,6 +116,8 @@ is already the Next.js App Router folder. Python services live under `services/`
 npm ci
 cp .env.example .env.local        # then put your OpenAI key in .env.local
 npm run dev                       # http://localhost:3000
+# retrieval service (needs DATABASE_URL with the migration applied):
+cd services/retrieval && pip install -e . && uvicorn retrieval.api:app
 ```
 
 Checks (the same ones CI runs):
@@ -82,8 +131,8 @@ cd services/retrieval && pip install -e '.[dev]' && ruff check . && pytest -q
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0 | Tests, CI, security policy, honest README | In progress |
-| 1 | Law corpus (Czech Labour Code, GDPR) with legal-structure chunking, hybrid search (pgvector + full-text), cited answers | Planned |
+| 0 | Tests, CI, security policy, honest README | Done |
+| 1 | Law corpus (Czech Labour Code, GDPR) with legal-structure chunking, hybrid search (pgvector + full-text), cited answers | In progress: corpus ingested locally, PR in review |
 | 2 | Bounded agent loop with `search_law`, `get_section`, `check_clause`, `summarize_risks` | Planned |
 | 3 | Python MCP server exposing read-only law search | Planned |
 | 4 | Golden eval set and metrics (recall@k, citation accuracy, faithfulness, refusal, injection resistance) gating CI | Planned |

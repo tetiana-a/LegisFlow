@@ -1,0 +1,48 @@
+# Law corpus. Adding a pack (Civil Code, Trade Licensing Act, ...) is a data change: add an entry
+# and its raw text file, then run `python -m retrieval.ingest`.
+#
+# Ingestion refuses any source whose licence_verified is false. Set it to true only after the
+# licence has been read on the official site and recorded below.
+
+sources:
+  - id: cz-labour-code
+    title: "Zákon č. 262/2006 Sb., zákoník práce"
+    pack: cz-employment
+    layout: cz_statute
+    # Consolidated version in force on the fetch date (2026-12-19); the next one starts 2027-01-01.
+    url: https://e-sbirka.gov.cz/sb/2006/262/2026-11-01
+    section_url: "https://e-sbirka.gov.cz/sb/2006/262/2026-11-01#par_{n}"  # e-Sbírka "stálé URL" format
+    version_date: "2026-11-01"
+    fetched: "2026-12-19"
+    fetch:
+      kind: esbirka_sparql
+      zneni: https://opendata.eselpoint.gov.cz/esel-esb/eli/cz/sb/2006/262/2026-11-01
+    licence: >-
+      Not protected by copyright: Czech Copyright Act (121/2000 Sb.) § 3 písm. a) excludes official
+      works such as legal regulations. Fetched from the e-Sbírka open data SPARQL endpoint, which
+      e-Sbírka publishes as open data under § 3 odst. 5 of Act 106/1999 Sb. (use not restricted).
+      Read on e-sbirka.gov.cz ("Otevřená data" page) and in § 3 of 121/2000 Sb. on 2026-12-19.
+      The consolidated text is informative; only the promulgated text in the Sbírka zákonů is binding.
+    licence_verified: true
+    raw_file: data/raw/cz-labour-code.txt
+
+  - id: eu-gdpr
+    title: "Regulation (EU) 2016/679 (General Data Protection Regulation)"
+    pack: eu-data-protection
+    layout: eu_regulation
+    # Authentic Official Journal text (OJ L 119, 4.5.2016); later corrigenda are not applied.
+    url: https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng
+    section_url: "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679#art_{n}"
+    version_date: "2016-05-04"
+    fetched: "2026-12-19"
+    fetch:
+      kind: cellar_xhtml
+      celex: 32016R0679
+    licence: >-
+      Reuse allowed for commercial and non-commercial purposes without application under Commission
+      Decision 2011/833/EU (Art. 4 and 6): acknowledge the source, do not distort the meaning, no
+      Commission liability. Source: © European Union, https://eur-lex.europa.eu. Decision text read
+      via the Publications Office repository on 2026-12-19. The EUR-Lex legal notice page itself could
+      not be read from the build environment (EUR-Lex answers automated clients with a bot challenge).
+    licence_verified: true
+    raw_file: data/raw/eu-gdpr.txt

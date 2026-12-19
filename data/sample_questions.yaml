@@ -1,0 +1,34 @@
+# Phase 1 acceptance: POST /search must return cited sections for each question.
+# expected_section is a starting guess to check against the ingested text, not ground truth;
+# the verified labels live in evals/golden.jsonl (Phase 4).
+questions:
+  - query: "Jak dlouhá může být zkušební doba?"
+    source: cz-labour-code
+    expected_section: "§ 35"
+  - query: "Z jakých důvodů může zaměstnavatel dát výpověď?"
+    source: cz-labour-code
+    expected_section: "§ 52"
+  - query: "Jak dlouhá je výpovědní doba?"
+    source: cz-labour-code
+    expected_section: "§ 51"
+  - query: "Kolik hodin týdně činí stanovená pracovní doba?"
+    source: cz-labour-code
+    expected_section: "§ 79"
+  - query: "Is a non-compete clause in an employment contract valid and what compensation is required?"
+    source: cz-labour-code
+    expected_section: "§ 310"
+  - query: "What are the lawful bases for processing personal data?"
+    source: eu-gdpr
+    expected_section: "Article 6"
+  - query: "When must a personal data breach be notified to the supervisory authority?"
+    source: eu-gdpr
+    expected_section: "Article 33"
+  - query: "Does a data subject have a right to have their data deleted?"
+    source: eu-gdpr
+    expected_section: "Article 17"
+  - query: "What must a contract with a data processor contain?"
+    source: eu-gdpr
+    expected_section: "Article 28"
+  - query: "When is a company required to appoint a data protection officer?"
+    source: eu-gdpr
+    expected_section: "Article 37"

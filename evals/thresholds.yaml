@@ -1,0 +1,6 @@
+# CI fails when a metric drops below these values. Set just under the first measured run
+# (2026-12-19) so they catch regressions; raise them when retrieval improves.
+retrieval:
+  recall@1: 0.70
+  recall@3: 0.78
+  mrr: 0.72

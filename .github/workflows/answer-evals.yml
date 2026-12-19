@@ -1,0 +1,30 @@
+name: Answer evals
+
+# Calls a deployed LegisFlow and scores its answers (evals/run_answers.py). Run by hand:
+# it uses the app's model quota, so it is not part of every CI run.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Deployed app to evaluate
+        default: https://legisflow-ai.vercel.app
+
+permissions:
+  contents: read
+
+jobs:
+  answers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install httpx
+      - run: python evals/run_answers.py --url "$EVAL_URL" | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          EVAL_URL: ${{ inputs.url }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: answer-eval-results
+          path: evals/results/answers-*.json

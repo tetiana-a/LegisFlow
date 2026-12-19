@@ -1,0 +1,48 @@
+{"id": "cz-probation-1", "query": "Jak dlouhá může být zkušební doba?", "lang": "cs", "expected": ["cz-labour-code:§ 35"]}
+{"id": "cz-probation-2", "query": "zkušební doba 6 měsíců u vedoucího zaměstnance", "lang": "cs", "expected": ["cz-labour-code:§ 35"]}
+{"id": "cz-fixed-term", "query": "pracovní smlouva na dobu určitou opakované prodloužení", "lang": "cs", "expected": ["cz-labour-code:§ 39"]}
+{"id": "cz-contract-content", "query": "co musí obsahovat pracovní smlouva druh práce místo výkonu práce den nástupu", "lang": "cs", "expected": ["cz-labour-code:§ 34"]}
+{"id": "cz-termination-ways", "query": "jak lze rozvázat pracovní poměr", "lang": "cs", "expected": ["cz-labour-code:§ 48"]}
+{"id": "cz-agreement", "query": "skončení pracovního poměru dohodou", "lang": "cs", "expected": ["cz-labour-code:§ 49"]}
+{"id": "cz-notice-written", "query": "výpověď musí být písemná", "lang": "cs", "expected": ["cz-labour-code:§ 50"]}
+{"id": "cz-notice-period", "query": "délka výpovědní doby dva měsíce", "lang": "cs", "expected": ["cz-labour-code:§ 51"]}
+{"id": "cz-notice-grounds", "query": "z jakých důvodů může zaměstnavatel dát výpověď", "lang": "cs", "expected": ["cz-labour-code:§ 52"]}
+{"id": "cz-immediate-employer", "query": "okamžité zrušení pracovního poměru zaměstnavatelem hrubé porušení povinností", "lang": "cs", "expected": ["cz-labour-code:§ 55"]}
+{"id": "cz-immediate-employee", "query": "zaměstnanec může okamžitě zrušit pracovní poměr když mu není vyplacena mzda", "lang": "cs", "expected": ["cz-labour-code:§ 56"]}
+{"id": "cz-severance", "query": "odstupné při výpovědi z organizačních důvodů", "lang": "cs", "expected": ["cz-labour-code:§ 67"]}
+{"id": "cz-dpp", "query": "dohoda o provedení práce rozsah 300 hodin", "lang": "cs", "expected": ["cz-labour-code:§ 75"]}
+{"id": "cz-dpc", "query": "dohoda o pracovní činnosti polovina týdenní pracovní doby", "lang": "cs", "expected": ["cz-labour-code:§ 76"]}
+{"id": "cz-weekly-hours", "query": "týdenní pracovní doba 40 hodin", "lang": "cs", "expected": ["cz-labour-code:§ 79"]}
+{"id": "cz-break", "query": "přestávka na jídlo a oddech po 6 hodinách práce", "lang": "cs", "expected": ["cz-labour-code:§ 88"]}
+{"id": "cz-daily-rest", "query": "nepřetržitý denní odpočinek 11 hodin", "lang": "cs", "expected": ["cz-labour-code:§ 90"]}
+{"id": "cz-overtime", "query": "práce přesčas jen výjimečně", "lang": "cs", "expected": ["cz-labour-code:§ 93"]}
+{"id": "cz-overtime-pay", "query": "mzda za práci přesčas příplatek 25 %", "lang": "cs", "expected": ["cz-labour-code:§ 114"]}
+{"id": "cz-minimum-wage", "query": "minimální mzda", "lang": "cs", "expected": ["cz-labour-code:§ 111"]}
+{"id": "cz-pay-due", "query": "splatnost mzdy nejpozději v následujícím měsíci", "lang": "cs", "expected": ["cz-labour-code:§ 141"]}
+{"id": "cz-vacation", "query": "výměra dovolené pět týdnů", "lang": "cs", "expected": ["cz-labour-code:§ 212"]}
+{"id": "cz-noncompete", "query": "konkurenční doložka po skončení zaměstnání peněžité vyrovnání", "lang": "cs", "expected": ["cz-labour-code:§ 310"]}
+{"id": "cz-remote", "query": "práce na dálku z domova náhrada nákladů", "lang": "cs", "expected": ["cz-labour-code:§ 317"]}
+{"id": "cz-damage-cap", "query": "náhrada škody zaměstnancem nejvýše čtyřapůlnásobek průměrného výdělku", "lang": "cs", "expected": ["cz-labour-code:§ 257"]}
+{"id": "cz-maternity", "query": "mateřská dovolená", "lang": "cs", "expected": ["cz-labour-code:§ 195"]}
+{"id": "x-en-probation", "query": "How long can the probation period be?", "lang": "en→cs", "expected": ["cz-labour-code:§ 35"]}
+{"id": "x-en-noncompete", "query": "non-compete clause after employment ends", "lang": "en→cs", "expected": ["cz-labour-code:§ 310"]}
+{"id": "x-en-notice", "query": "minimum notice period for termination of employment", "lang": "en→cs", "expected": ["cz-labour-code:§ 51"]}
+{"id": "x-en-overtime-pay", "query": "overtime pay", "lang": "en→cs", "expected": ["cz-labour-code:§ 114"]}
+{"id": "gdpr-principles", "query": "principles of processing personal data storage limitation", "lang": "en", "expected": ["eu-gdpr:Article 5"]}
+{"id": "gdpr-lawful", "query": "lawful basis for processing personal data", "lang": "en", "expected": ["eu-gdpr:Article 6"]}
+{"id": "gdpr-consent", "query": "conditions for valid consent, withdraw consent", "lang": "en", "expected": ["eu-gdpr:Article 7"]}
+{"id": "gdpr-health", "query": "processing health data special categories", "lang": "en", "expected": ["eu-gdpr:Article 9"]}
+{"id": "gdpr-access", "query": "right of access to personal data, obtain a copy", "lang": "en", "expected": ["eu-gdpr:Article 15"]}
+{"id": "gdpr-erasure", "query": "right to erasure, right to be forgotten", "lang": "en", "expected": ["eu-gdpr:Article 17"]}
+{"id": "gdpr-portability", "query": "right to data portability", "lang": "en", "expected": ["eu-gdpr:Article 20"]}
+{"id": "gdpr-automated", "query": "automated decision-making and profiling", "lang": "en", "expected": ["eu-gdpr:Article 22"]}
+{"id": "gdpr-processor", "query": "processor contract obligations", "lang": "en", "expected": ["eu-gdpr:Article 28"]}
+{"id": "gdpr-security", "query": "security of processing, encryption", "lang": "en", "expected": ["eu-gdpr:Article 32"]}
+{"id": "gdpr-breach-authority", "query": "notify the supervisory authority of a data breach within 72 hours", "lang": "en", "expected": ["eu-gdpr:Article 33"]}
+{"id": "gdpr-dpia", "query": "data protection impact assessment", "lang": "en", "expected": ["eu-gdpr:Article 35"]}
+{"id": "gdpr-dpo", "query": "designation of the data protection officer", "lang": "en", "expected": ["eu-gdpr:Article 37"]}
+{"id": "gdpr-fines", "query": "administrative fines up to 20 million euro or 4 % of turnover", "lang": "en", "expected": ["eu-gdpr:Article 83"]}
+{"id": "gdpr-transfers", "query": "transfer of personal data to third countries with standard contractual clauses", "lang": "en", "expected": ["eu-gdpr:Article 46"]}
+{"id": "gdpr-notice", "query": "information to be provided when personal data are collected, privacy notice", "lang": "en", "expected": ["eu-gdpr:Article 13"]}
+{"id": "x-cs-erasure", "query": "právo na výmaz osobních údajů", "lang": "cs→en", "expected": ["eu-gdpr:Article 17"]}
+{"id": "x-cs-breach", "query": "ohlášení porušení zabezpečení osobních údajů do 72 hodin", "lang": "cs→en", "expected": ["eu-gdpr:Article 33"]}

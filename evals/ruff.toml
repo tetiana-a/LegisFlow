@@ -1,0 +1,4 @@
+extend = "../services/retrieval/pyproject.toml"
+
+[lint.isort]
+known-first-party = ["retrieval"]

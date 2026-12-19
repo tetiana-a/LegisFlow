@@ -75,6 +75,12 @@ These are true of the current code:
   demo; a paid key (or another provider) is needed before real use.
 - **Long documents are only partly searched.** The first 32,000 characters (about 15 pages) are
   matched against the law corpus; the model still reads the whole text.
+- **AI observations have no legal basis attached.** Besides law-cited risks, the model lists
+  practical warning signs (for example an upfront fee or a sender claiming to be an authority).
+  These are the model's opinion, cite no law and are not checked against the corpus.
+- **Scanned or badly encoded PDFs need Gemini.** With a Gemini key, PDFs are transcribed by the
+  model (better for scans and broken Cyrillic text layers); with only OpenAI, or if transcription
+  fails, the local text extractor is used and such PDFs may come out empty or garbled.
 - **The live demo searches by keywords only.** Without `RETRIEVAL_URL` there is no semantic
   match: a question worded differently from the law can miss the right section, and any shared
   word counts as a hit, so there is no "nothing relevant found" threshold in this mode.

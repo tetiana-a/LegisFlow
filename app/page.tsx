@@ -9,6 +9,7 @@ import {
   BookOpen,
   CheckCircle2,
   ExternalLink,
+  Eye,
   FileText,
   Globe,
   Loader2,
@@ -43,7 +44,9 @@ type Translation = {
   structuredFindings: string;
   documentType: string;
   issuesDetected: string;
-  chunksAnalyzed: string;
+  docLanguage: string;
+  observations: string;
+  observationsHint: string;
   quickAssessment: string;
   recommendation: string;
   noAnalysis: string;
@@ -91,11 +94,19 @@ type Citation = {
   url: string;
 };
 
+type Observation = {
+  title: string;
+  detail: string;
+  severity: Severity;
+  quote?: string;
+};
+
 type AnalysisResult = {
   summary?: string;
   documentType?: string;
-  chunksAnalyzed?: number;
+  documentLanguage?: string;
   risks: RiskItem[];
+  observations: Observation[];
   citations: Citation[];
   noRelevantLaw?: boolean;
   retrievalAvailable?: boolean;
@@ -126,7 +137,10 @@ const translations: Record<Lang, Translation> = {
     structuredFindings: "Structured findings for legal and business review.",
     documentType: "DOCUMENT TYPE",
     issuesDetected: "ISSUES DETECTED",
-    chunksAnalyzed: "CHUNKS ANALYZED",
+    docLanguage: "DOCUMENT LANGUAGE",
+    observations: "AI OBSERVATIONS",
+    observationsHint:
+      "Practical warning signs the AI noticed. They are not legal findings and cite no law: check them yourself.",
     quickAssessment: "QUICK ASSESSMENT",
     recommendation: "RECOMMENDATION",
     noAnalysis:
@@ -189,7 +203,10 @@ const translations: Record<Lang, Translation> = {
       "Структуровані висновки для юридичного та бізнес-аналізу.",
     documentType: "ТИП ДОКУМЕНТА",
     issuesDetected: "ЗНАЙДЕНО ПРОБЛЕМ",
-    chunksAnalyzed: "ПРОАНАЛІЗОВАНО ЧАСТИН",
+    docLanguage: "МОВА ДОКУМЕНТА",
+    observations: "СПОСТЕРЕЖЕННЯ ШІ",
+    observationsHint:
+      "Практичні тривожні ознаки, які помітив ШІ. Це не юридичні висновки, вони не посилаються на закон: перевірте їх самі.",
     quickAssessment: "ШВИДКА ОЦІНКА",
     recommendation: "РЕКОМЕНДАЦІЯ",
     noAnalysis:
@@ -250,7 +267,10 @@ const translations: Record<Lang, Translation> = {
     structuredFindings: "Структурированные выводы для юридической и бизнес-проверки.",
     documentType: "ТИП ДОКУМЕНТА",
     issuesDetected: "НАЙДЕНО ПРОБЛЕМ",
-    chunksAnalyzed: "ПРОАНАЛИЗИРОВАНО ЧАСТЕЙ",
+    docLanguage: "ЯЗЫК ДОКУМЕНТА",
+    observations: "НАБЛЮДЕНИЯ ИИ",
+    observationsHint:
+      "Практические тревожные признаки, замеченные ИИ. Это не юридические выводы, они не ссылаются на закон: проверьте их сами.",
     quickAssessment: "КРАТКАЯ ОЦЕНКА",
     recommendation: "РЕКОМЕНДАЦИЯ",
     noAnalysis:
@@ -311,7 +331,10 @@ const translations: Record<Lang, Translation> = {
     structuredFindings: "Strukturierte Ergebnisse für rechtliche und geschäftliche Prüfung.",
     documentType: "DOKUMENTTYP",
     issuesDetected: "GEFUNDENE PROBLEME",
-    chunksAnalyzed: "ANALYSIERTE ABSCHNITTE",
+    docLanguage: "DOKUMENTSPRACHE",
+    observations: "KI-BEOBACHTUNGEN",
+    observationsHint:
+      "Praktische Warnzeichen, die der KI aufgefallen sind. Sie sind keine rechtlichen Feststellungen und nennen kein Gesetz: bitte selbst prüfen.",
     quickAssessment: "KURZBEWERTUNG",
     recommendation: "EMPFEHLUNG",
     noAnalysis:
@@ -373,7 +396,10 @@ const translations: Record<Lang, Translation> = {
       "Strukturované závěry pro právní a business revizi.",
     documentType: "TYP DOKUMENTU",
     issuesDetected: "NALEZENÉ PROBLÉMY",
-    chunksAnalyzed: "ANALYZOVANÉ BLOKY",
+    docLanguage: "JAZYK DOKUMENTU",
+    observations: "POSTŘEHY AI",
+    observationsHint:
+      "Praktické varovné signály, kterých si AI všimla. Nejde o právní závěry a necitují žádný zákon: ověřte je sami.",
     quickAssessment: "RYCHLÉ HODNOCENÍ",
     recommendation: "DOPORUČENÍ",
     noAnalysis:
@@ -443,8 +469,9 @@ function extractAnalysis(payload: any): AnalysisResult {
   return {
     summary: data.summary ?? "",
     documentType: data.documentType ?? data.document_type ?? "General document",
-    chunksAnalyzed: data.chunksAnalyzed ?? data.chunks_analyzed ?? 0,
+    documentLanguage: data.documentLanguage ?? "",
     risks: Array.isArray(data.risks) ? data.risks : [],
+    observations: Array.isArray(data.observations) ? data.observations : [],
     citations: Array.isArray(data.citations) ? data.citations : [],
     noRelevantLaw: Boolean(data.noRelevantLaw),
     retrievalAvailable: data.retrievalAvailable !== false,
@@ -472,9 +499,9 @@ export default function Page() {
   const guideStep: GuideStep = loading
     ? "loading"
     : analysis
-      ? analysis.risks.some((r) => r.severity === "High")
+      ? analysis.risks.some((r) => r.severity === "High") // the "high" hint promises law citations
         ? "high"
-        : analysis.risks.length
+        : analysis.risks.length || analysis.observations.length
           ? "review"
           : "nolaw"
       : selectedFile || noteText.trim()
@@ -483,8 +510,9 @@ export default function Page() {
 
   const highlightedHtml = useMemo(() => {
     if (!previewText) return "";
-    if (!analysis?.risks?.length) return escapeHtml(previewText);
-    return buildHighlightedHtml(previewText, analysis.risks);
+    if (!analysis) return escapeHtml(previewText);
+    const quotes = analysis.observations.map((o) => ({ clause: o.quote, severity: o.severity }));
+    return buildHighlightedHtml(previewText, [...analysis.risks, ...quotes]);
   }, [previewText, analysis]);
 
   const handlePickFile = () => {
@@ -763,8 +791,8 @@ export default function Page() {
                     value={String(analysis.risks.length)}
                   />
                   <MetricCard
-                    title={t.chunksAnalyzed}
-                    value={String(analysis.chunksAnalyzed || 0)}
+                    title={t.docLanguage}
+                    value={analysis.documentLanguage || "—"}
                   />
                 </div>
 
@@ -840,6 +868,39 @@ export default function Page() {
                     </div>
                   )}
                 </div>
+
+                {analysis.observations.length > 0 && (
+                  <section aria-labelledby="observations-heading" className="rounded-[24px] border border-zinc-200/90 bg-white/70 p-4">
+                    <h3 id="observations-heading" className="mb-1 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.24em] text-zinc-500">
+                      <Eye className="h-4 w-4" aria-hidden="true" />
+                      {t.observations}
+                    </h3>
+                    <p className="mb-3 text-xs text-zinc-500">{t.observationsHint}</p>
+                    <ul className="space-y-3">
+                      {analysis.observations.map((o, idx) => (
+                        <motion.li
+                          key={`${o.title}-${idx}`}
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ type: "spring", stiffness: 260, damping: 24, delay: idx * 0.05 }}
+                          className="relative overflow-hidden rounded-[18px] border border-zinc-200 bg-white p-4 pl-5"
+                        >
+                          <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-1 ${SEVERITY_ACCENT[o.severity] ?? SEVERITY_ACCENT.Low}`} />
+                          <div className="mb-1 flex items-start justify-between gap-3">
+                            <p className="text-sm font-medium leading-6 text-zinc-900">{o.title}</p>
+                            <span className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-medium tracking-[0.2em] ${getSeverityStyle(o.severity)}`}>
+                              {getSeverityLabel(o.severity, t)}
+                            </span>
+                          </div>
+                          <p className="text-sm leading-6 text-zinc-700">{o.detail}</p>
+                          {o.quote ? (
+                            <p className="mt-2 rounded-[14px] bg-zinc-50 px-3 py-2 text-sm italic leading-6 text-zinc-600">“{o.quote}”</p>
+                          ) : null}
+                        </motion.li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
 
                 {analysis.citations.length > 0 && (
                   <section aria-labelledby="citations-heading" className="rounded-[24px] border border-zinc-200/90 bg-white/70 p-4">

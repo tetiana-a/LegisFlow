@@ -5,7 +5,9 @@ import { motion } from "framer-motion";
 import { buildHighlightedHtml, escapeHtml } from "@/lib/highlight";
 import {
   AlertTriangle,
+  BookOpen,
   CheckCircle2,
+  ExternalLink,
   FileText,
   Globe,
   Loader2,
@@ -55,6 +57,11 @@ type Translation = {
   uploadRequired: string;
   unknownError: string;
   summaryFallback: string;
+  citations: string;
+  citationsHint: string;
+  noRelevantLaw: string;
+  retrievalOff: string;
+  disclaimer: string;
 };
 
 type RiskItem = {
@@ -62,6 +69,17 @@ type RiskItem = {
   reason: string;
   severity: Severity;
   suggestion: string;
+  citations?: string[];
+};
+
+type Citation = {
+  id: string;
+  source_title: string;
+  section: string;
+  paragraph: string | null;
+  heading: string | null;
+  text: string;
+  url: string;
 };
 
 type AnalysisResult = {
@@ -69,6 +87,9 @@ type AnalysisResult = {
   documentType?: string;
   chunksAnalyzed?: number;
   risks: RiskItem[];
+  citations: Citation[];
+  noRelevantLaw?: boolean;
+  retrievalAvailable?: boolean;
   extractedText?: string;
 };
 
@@ -116,6 +137,11 @@ const translations: Record<Lang, Translation> = {
     unknownError: "Something went wrong during analysis.",
     summaryFallback:
       "The document was processed, but no summary was returned by the model.",
+    citations: "LAW CITED",
+    citationsHint: "Sections of the official text that support the findings.",
+    noRelevantLaw: "No relevant section was found in the law corpus, so no risks are reported.",
+    retrievalOff: "Law search is not connected; findings cannot be cited and are hidden.",
+    disclaimer: "LegisFlow highlights possible risks for review by a qualified person. It does not give legal advice.",
   },
   uk: {
     badge: "LEGAL AI WORKSPACE",
@@ -162,6 +188,11 @@ const translations: Record<Lang, Translation> = {
     unknownError: "Щось пішло не так під час аналізу.",
     summaryFallback:
       "Документ оброблено, але модель не повернула короткий висновок.",
+    citations: "ЦИТОВАНЕ ЗАКОНОДАВСТВО",
+    citationsHint: "Розділи офіційного тексту, на які спираються висновки.",
+    noRelevantLaw: "У базі законів не знайдено відповідного розділу, тому ризики не наводяться.",
+    retrievalOff: "Пошук законів не підключено; висновки без цитат приховано.",
+    disclaimer: "LegisFlow виділяє можливі ризики для перевірки кваліфікованою особою. Це не юридична консультація.",
   },
   cs: {
     badge: "LEGAL AI WORKSPACE",
@@ -207,6 +238,11 @@ const translations: Record<Lang, Translation> = {
     unknownError: "Během analýzy došlo k chybě.",
     summaryFallback:
       "Dokument byl zpracován, ale model nevrátil stručné shrnutí.",
+    citations: "CITOVANÉ PŘEDPISY",
+    citationsHint: "Ustanovení oficiálního textu, o která se zjištění opírají.",
+    noRelevantLaw: "V korpusu předpisů nebylo nalezeno relevantní ustanovení, proto nejsou uvedena žádná rizika.",
+    retrievalOff: "Vyhledávání v předpisech není připojeno; zjištění bez citace jsou skryta.",
+    disclaimer: "LegisFlow upozorňuje na možná rizika k posouzení kvalifikovanou osobou. Nejde o právní poradenství.",
   },
 };
 
@@ -234,6 +270,9 @@ function extractAnalysis(payload: any): AnalysisResult {
     documentType: data.documentType ?? data.document_type ?? "General document",
     chunksAnalyzed: data.chunksAnalyzed ?? data.chunks_analyzed ?? 0,
     risks: Array.isArray(data.risks) ? data.risks : [],
+    citations: Array.isArray(data.citations) ? data.citations : [],
+    noRelevantLaw: Boolean(data.noRelevantLaw),
+    retrievalAvailable: data.retrievalAvailable !== false,
     extractedText: data.extractedText ?? "",
   };
 }
@@ -587,14 +626,56 @@ export default function Page() {
                             {risk.suggestion}
                           </p>
                         </div>
+
+                        {risk.citations?.length ? (
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            {risk.citations.map((id) => {
+                              const c = analysis.citations.find((x) => x.id === id);
+                              return c ? <CitationChip key={id} citation={c} /> : null;
+                            })}
+                          </div>
+                        ) : null}
                       </motion.div>
                     ))
                   ) : (
                     <div className="rounded-[24px] border border-zinc-200/90 bg-white/70 p-4 text-sm leading-6 text-zinc-600">
-                      {t.noAnalysis}
+                      {!analysis.retrievalAvailable
+                        ? t.retrievalOff
+                        : analysis.noRelevantLaw
+                          ? t.noRelevantLaw
+                          : t.noAnalysis}
                     </div>
                   )}
                 </div>
+
+                {analysis.citations.length > 0 && (
+                  <section aria-labelledby="citations-heading" className="rounded-[24px] border border-zinc-200/90 bg-white/70 p-4">
+                    <h3 id="citations-heading" className="mb-1 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.24em] text-zinc-500">
+                      <BookOpen className="h-4 w-4" aria-hidden="true" />
+                      {t.citations}
+                    </h3>
+                    <p className="mb-3 text-xs text-zinc-500">{t.citationsHint}</p>
+                    <ul className="space-y-3">
+                      {analysis.citations.map((c) => (
+                        <li key={c.id} id={`citation-${c.id}`} className="rounded-[18px] border border-zinc-200 bg-white p-3">
+                          <a
+                            href={c.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-900 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+                          >
+                            {citationLabel(c)}
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
+                          <p className="text-xs text-zinc-500">{c.source_title}</p>
+                          <p className="mt-2 line-clamp-4 text-sm leading-6 text-zinc-700">{c.text}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+
+                <p className="text-xs leading-5 text-zinc-500">{t.disclaimer}</p>
               </div>
             ) : (
               <div className="flex h-[690px] flex-col items-center justify-center rounded-[24px] border border-dashed border-zinc-300 bg-zinc-50 text-center text-zinc-400">
@@ -606,6 +687,23 @@ export default function Page() {
         </motion.section>
       </motion.main>
     </div>
+  );
+}
+
+function citationLabel(c: Citation) {
+  return `${c.section}${c.paragraph ? ` (${c.paragraph})` : ""}${c.heading ? ` · ${c.heading}` : ""}`;
+}
+
+function CitationChip({ citation }: { citation: Citation }) {
+  return (
+    <a
+      href={`#citation-${citation.id}`}
+      className="inline-flex items-center gap-1.5 rounded-full border border-zinc-300 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+    >
+      <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+      {citation.section}
+      {citation.paragraph ? ` (${citation.paragraph})` : ""}
+    </a>
   );
 }
 
@@ -624,7 +722,7 @@ function LanguageButton({
 
   return (
     <button
-      onClick={() => onClick(current)}
+      onClick={() => onClick(lang)}
       className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition ${
         active
           ? "bg-black text-white"

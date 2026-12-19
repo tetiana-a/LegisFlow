@@ -1,29 +1,38 @@
-import type { RiskItem } from './types';
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-export function annotateText(text: string, risks: RiskItem[]): string {
-  if (!text) return '';
+function normalizeWhitespace(value: string): string {
+  return value.replace(/\s+/g, ' ').trim();
+}
 
-  let annotated = text;
-  const ordered = [...risks].sort((a, b) => b.clause.length - a.clause.length);
+/**
+ * Returns HTML-escaped document text with risky clauses wrapped in <mark>.
+ * Document text and model output are untrusted, so everything is escaped before markup is added.
+ */
+export function buildHighlightedHtml(text: string, risks: { clause?: string }[]): string {
+  if (!text?.trim()) return '';
 
-  for (const risk of ordered) {
-    const clause = risk.matchedText || risk.clause;
-    if (!clause || clause.length < 12) continue;
+  let html = escapeHtml(text);
 
-    const pattern = new RegExp(escapeRegExp(clause.trim()), 'i');
-    const klass =
-      risk.severity === 'High' ? 'risk-highlight risk-high' :
-      risk.severity === 'Medium' ? 'risk-highlight risk-medium' :
-      'risk-highlight risk-low';
+  const clauses = risks
+    .map((r) => normalizeWhitespace(r.clause ?? ''))
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length);
 
-    if (pattern.test(annotated)) {
-      annotated = annotated.replace(pattern, (match) => `<mark class="${klass}">${match}</mark>`);
-    }
+  for (const clause of clauses) {
+    const regex = new RegExp(escapeRegExp(escapeHtml(clause)), 'gi');
+    html = html.replace(regex, '<mark class="risk-highlight">$&</mark>');
   }
 
-  return annotated.replace(/\n/g, '<br />');
+  return html;
 }

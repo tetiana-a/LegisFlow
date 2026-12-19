@@ -1,148 +1,94 @@
-# LegisFlow — AI Legal Compliance Agent
+# LegisFlow — AI contract risk review (work in progress)
 
-LegisFlow is a production-style MVP for legal and compliance review.
-It accepts **PDF / DOCX / TXT** documents, extracts text, runs an AI review, and returns a structured list of risky clauses with severity, explanation, and recommendations.
+LegisFlow reads a contract or HR document (PDF, DOCX or TXT), asks an LLM to find risky
+clauses, and shows them highlighted in the document with a severity, an explanation and a
+suggested fix. The UI is available in English, Czech and Ukrainian.
 
-## What this MVP does
+> **Not legal advice.** LegisFlow highlights possible risks for review by a qualified
+> person. It does not give legal advice and its output can be wrong or incomplete.
 
-- Upload a contract or HR document
-- Extract text from PDF / DOCX on the server
-- Run AI analysis with structured JSON output
-- Highlight risky snippets in the extracted document view
-- Show a clean dashboard for legal, HR, and SMB workflows
+LegisFlow 2.0 is being rebuilt in phases into an evaluated RAG + agent + MCP assistant.
+This README only describes what exists in the code today; anything else is marked
+**Planned**.
+
+## What works today
+
+- Upload a PDF, DOCX or TXT file, or paste text.
+- The API route (`app/api/analyze/route.ts`) extracts text with `pdf-parse` / `mammoth`
+  and sends the whole document to OpenAI in **one chat-completion call**, asking for JSON.
+- The model's JSON is parsed; if parsing fails, the raw reply is shown as the summary.
+- Risky clauses are highlighted in the document view. All document text and model output
+  is HTML-escaped first (`lib/highlight.ts`, unit-tested).
+
+## Limitations
+
+These are true of the current code and are what the next phases address:
+
+- **No retrieval.** There is no vector search or law corpus. `lib/knowledge.ts` holds six
+  hand-written compliance notes that the API route does **not** use. Law references in the
+  output come from the model's own knowledge and are not verified.
+- **No citations.** Findings are not linked to a specific section of a law.
+- **No agent, no tool calling, no MCP.** It is a single prompt and a single LLM call.
+- **No evals.** Answer quality has not been measured. There are no accuracy numbers.
+- **No chunking.** Long documents are sent whole and can exceed the model's context.
+- **JSON is requested in the prompt, not enforced by a schema**, so malformed replies are
+  possible.
+- **Upload hardening is missing:** `MAX_FILE_SIZE_MB` is not enforced yet, there is no
+  MIME / magic-byte check, page limit, parsing timeout or rate limiting.
+- **No prompt-injection defence.** Instructions hidden inside an uploaded document could
+  influence the analysis.
+- **No auth, no storage, no deployment** described here is live.
 
 ## Tech stack
 
-- **Frontend:** Next.js 15, React 19, Tailwind CSS 4, Framer Motion
-- **Backend:** Next.js Route Handler
-- **AI:** Vercel AI SDK + OpenAI structured output
-- **Parsing:** `pdf-parse`, `mammoth`
-- **Design:** Glassmorphism legal-tech dashboard
+- Next.js 15, React 19, Tailwind CSS 4, Framer Motion
+- `openai` Node SDK (chat completions), `pdf-parse`, `mammoth`
+- Tests: Vitest (TypeScript), pytest (Python)
+- CI: GitHub Actions — ESLint, `tsc --noEmit`, Vitest, `next build`, ruff and pytest
 
 ## Project structure
 
 ```text
 legisflow/
-├─ app/
-│  ├─ api/analyze/route.ts
-│  ├─ globals.css
-│  ├─ layout.tsx
-│  └─ page.tsx
+├─ app/                    Next.js App Router (UI + /api/analyze)
 ├─ components/
-│  └─ risk-badge.tsx
-├─ lib/
-│  ├─ extract-text.ts
-│  ├─ highlight.ts
-│  ├─ knowledge.ts
-│  └─ types.ts
-├─ .env.example
-├─ next.config.ts
-├─ package.json
-├─ postcss.config.mjs
-├─ tsconfig.json
-└─ README.md
+├─ lib/                    extract-text, highlight, knowledge (unused), types
+├─ tests/                  Vitest unit tests
+├─ services/retrieval/     Python retrieval service (skeleton; Phase 1)
+├─ .github/workflows/ci.yml
+├─ SECURITY.md
+└─ .env.example
 ```
 
-## Local запуск
+The Next.js app stays at the repository root rather than moving to `/app`, because `app/`
+is already the Next.js App Router folder. Python services live under `services/`.
 
-### 1. Створити проект
+## Local setup
 
 ```bash
-npm install
-cp .env.example .env.local
+npm ci
+cp .env.example .env.local        # then put your OpenAI key in .env.local
+npm run dev                       # http://localhost:3000
 ```
 
-### 2. Додати ключі
-
-У `.env.local`:
-
-```env
-OPENAI_API_KEY=your_openai_api_key_here
-OPENAI_MODEL=gpt-4o-mini
-MAX_FILE_SIZE_MB=10
-```
-
-### 3. Запустити локально
+Checks (the same ones CI runs):
 
 ```bash
-npm run dev
+npm run lint && npm run typecheck && npm test && npm run build
+cd services/retrieval && pip install -e '.[dev]' && ruff check . && pytest -q
 ```
 
-Відкрити:
+## Roadmap
 
-```text
-http://localhost:3000
-```
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Tests, CI, security policy, honest README | In progress |
+| 1 | Law corpus (Czech Labour Code, GDPR) with legal-structure chunking, hybrid search (pgvector + full-text), cited answers | Planned |
+| 2 | Bounded agent loop with `search_law`, `get_section`, `check_clause`, `summarize_risks` | Planned |
+| 3 | Python MCP server exposing read-only law search | Planned |
+| 4 | Golden eval set and metrics (recall@k, citation accuracy, faithfulness, refusal, injection resistance) gating CI | Planned |
+| 5 | Upload and API hardening, GDPR, two-pane review UI, deployment | Planned |
 
-## Як працює pipeline
+## Security
 
-1. User uploads file.
-2. API route receives file in `FormData`.
-3. `extractDocumentText()` extracts raw text.
-4. Text is chunked.
-5. Small compliance knowledge snippets are selected as lightweight retrieval context.
-6. AI returns structured findings with clause, severity, reason, and suggestion.
-7. Frontend highlights matched text and renders risk cards.
-
-## Deployment plan (Vercel)
-
-### Option A — fastest MVP deployment
-
-1. Push project to GitHub
-2. Go to Vercel
-3. Import repository
-4. Add environment variables:
-   - `OPENAI_API_KEY`
-   - `OPENAI_MODEL`
-   - `MAX_FILE_SIZE_MB`
-5. Deploy
-
-### Option B — production hardening after MVP
-
-After MVP works, add:
-
-- Supabase Postgres + pgvector for persistent legal knowledge base
-- Auth (Clerk or Supabase Auth)
-- Signed upload storage
-- Audit logs
-- PDF.js true viewer with page-level highlighting
-- Team workspaces
-- Stripe subscriptions
-- Region-specific law packs (GDPR / Czech labor / EU employment / vendor contracts)
-
-## Git commands
-
-```bash
-git init
-git add .
-git commit -m "Initial LegisFlow MVP"
-git branch -M main
-git remote add origin YOUR_GITHUB_REPO_URL
-git push -u origin main
-```
-
-## Production roadmap
-
-### Phase 1 — MVP
-- file upload
-- extraction
-- structured AI findings
-- dashboard UI
-
-### Phase 2 — better legal retrieval
-- Supabase pgvector
-- law snippets by jurisdiction
-- saved clause library
-
-### Phase 3 — enterprise version
-- auth + roles
-- team review flow
-- comments
-- exports to PDF / DOCX
-- billing
-- usage analytics
-
-## Important note
-
-This project is a **compliance assistant**, not a law firm.
-For real legal disputes or regulated advice, a qualified lawyer should review the result.
+See [SECURITY.md](SECURITY.md).

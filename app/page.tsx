@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import { buildHighlightedHtml, escapeHtml } from "@/lib/highlight";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -225,6 +226,7 @@ function getSeverityLabel(severity: Severity, t: Translation) {
   return t.low;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- API payload shape varies; normalised field by field below
 function extractAnalysis(payload: any): AnalysisResult {
   const data = payload?.object ?? payload ?? {};
   return {
@@ -234,43 +236,6 @@ function extractAnalysis(payload: any): AnalysisResult {
     risks: Array.isArray(data.risks) ? data.risks : [],
     extractedText: data.extractedText ?? "",
   };
-}
-
-function escapeHtml(value: string) {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
-function escapeRegExp(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function normalizeWhitespace(value: string) {
-  return value.replace(/\s+/g, " ").trim();
-}
-
-function buildHighlightedHtml(text: string, risks: RiskItem[]) {
-  if (!text?.trim()) return "";
-
-  let html = escapeHtml(text);
-
-  const sortedRisks = [...risks]
-    .filter((r) => r.clause?.trim())
-    .sort((a, b) => b.clause.length - a.clause.length);
-
-  for (const risk of sortedRisks) {
-    const normalizedClause = normalizeWhitespace(risk.clause);
-    if (!normalizedClause) continue;
-
-    const safeClause = escapeHtml(normalizedClause);
-    const regex = new RegExp(escapeRegExp(safeClause), "gi");
-
-    html = html.replace(regex, `<mark class="risk-highlight">$&</mark>`);
-  }
-
-  return html;
 }
 
 export default function Page() {
@@ -356,8 +321,8 @@ export default function Page() {
       } else if (noteText.trim()) {
         setPreviewText(noteText.trim());
       }
-    } catch (error: any) {
-      setErrorText(error?.message || t.unknownError);
+    } catch (error: unknown) {
+      setErrorText(error instanceof Error ? error.message : t.unknownError);
     } finally {
       setLoading(false);
     }

@@ -188,42 +188,42 @@ const drama = {
   uk: [
     "Високий ризик",
     "Показати пункт",
-    "Ой! У мене кашкет підскочив. А я ж його застебнув!",
-    "Тихо. Моя лупа щойно попросила адвоката.",
-    "Мені стілець! Ні, краще дайте ще раз прочитати цей пункт.",
-    "Я аж перестав бігати. А це, між іншим, мій улюблений вид спорту!",
+    "Цей хід варто обміркувати ще раз.",
+    "Навіть моя лупа попросила другу думку.",
+    "Тут я б узяв паузу. Шаховий годинник не цокає.",
+    "Знімаю кашкета перед тим, хто дочитав до цього пункту.",
   ],
   ru: [
     "Высокий риск",
     "Показать пункт",
-    "Ой! Фуражка подпрыгнула. Я же её застегнул!",
-    "Тихо. Моя лупа только что попросила адвоката.",
-    "Мне стул! Нет, лучше дайте ещё раз прочитать этот пункт.",
-    "Я даже перестал бегать. А это мой любимый спорт!",
+    "Этот ход стоит обдумать ещё раз.",
+    "Даже моя лупа попросила второе мнение.",
+    "Я бы взял паузу. Шахматные часы не тикают.",
+    "Снимаю фуражку перед тем, кто дочитал до этого пункта.",
   ],
   en: [
     "High risk",
     "Show clause",
-    "My hat just jumped. I had it buckled on!",
-    "Shh. My magnifying glass just asked for a lawyer.",
-    "Get me a chair! Actually, let me read that clause again.",
-    "I stopped running. And that’s my favourite sport!",
+    "This move deserves a second look.",
+    "Even my magnifying glass wants a second opinion.",
+    "Take your time. The chess clock is off.",
+    "Hats off to anyone who read this far.",
   ],
   cs: [
     "Vysoké riziko",
     "Ukázat ustanovení",
-    "Poskočila mi čepice. A to jsem ji měl zapnutou!",
-    "Psst. Moje lupa si právě vyžádala právníka.",
-    "Židli, prosím! Nebo si radši ten bod přečtu znovu.",
-    "Dokonce jsem přestal běhat. A to je můj oblíbený sport!",
+    "Tenhle tah stojí za další úvahu.",
+    "I moje lupa by ráda znala druhý názor.",
+    "Dopřejme si chvilku. Šachové hodiny neběží.",
+    "Smekám před každým, kdo dočetl až sem.",
   ],
   de: [
     "Hohes Risiko",
     "Klausel zeigen",
-    "Meine Mütze ist hochgesprungen. Dabei war sie festgeschnallt!",
-    "Psst. Meine Lupe hat gerade nach einem Anwalt verlangt.",
-    "Einen Stuhl, bitte! Oder lieber noch mal die Klausel.",
-    "Ich habe sogar aufgehört zu laufen. Dabei ist das mein Lieblingssport!",
+    "Dieser Zug verdient einen zweiten Blick.",
+    "Sogar meine Lupe möchte eine zweite Meinung.",
+    "Nur keine Eile. Die Schachuhr steht still.",
+    "Hut ab vor allen, die bis hierher gelesen haben.",
   ],
 };
 
@@ -345,7 +345,12 @@ export function GuideMascot({
     : requested && !serious
       ? requested
       : hint;
+  const previousStep = useRef(step);
   useEffect(() => {
+    const justFinished =
+      previousStep.current === "loading" &&
+      ["review", "high", "nolaw"].includes(step);
+    previousStep.current = step;
     if (!voice || !open) return;
     setFailed(false);
     const fail = () => {
@@ -380,20 +385,25 @@ export function GuideMascot({
         fail();
       }
     };
-    try {
-      synth.speak(line);
-    } catch {
-      active.current = null;
-      fail();
-    }
+    const speak = () => {
+      try {
+        synth.speak(line);
+      } catch {
+        active.current = null;
+        fail();
+      }
+    };
+    const delay = justFinished ? window.setTimeout(speak, 850) : undefined;
+    if (!justFinished) speak();
     return () => {
+      window.clearTimeout(delay);
       if (active.current === line) {
         active.current = null;
         synth.cancel();
         setTalk(false);
       }
     };
-  }, [voice, open, spoken, locale, lang]);
+  }, [voice, open, spoken, locale, lang, step]);
   function toggle() {
     setVoice(false);
     setOpen(!open);

@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ChessField } from "@/components/chess-field";
+import { useReviewChime } from "@/components/use-review-chime";
+import { Bell, BellOff } from "lucide-react";
 import { MotionConfig, motion } from "framer-motion";
 import { buildHighlightedHtml, escapeHtml } from "@/lib/highlight";
 import { GuideMascot, type GuideStep } from "@/components/guide-mascot";
@@ -505,6 +508,14 @@ export default function Page() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [noteText, setNoteText] = useState("");
   const [previewText, setPreviewText] = useState("");
+  const chime = useReviewChime();
+  const soundLabel = {
+    en: ["Completion sound", "Sound unavailable"],
+    uk: ["Звук після перевірки", "Звук недоступний"],
+    ru: ["Звук после проверки", "Звук недоступен"],
+    de: ["Ton nach Prüfung", "Ton nicht verfügbar"],
+    cs: ["Zvuk po kontrole", "Zvuk není dostupný"],
+  }[lang];
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [errorText, setErrorText] = useState("");
@@ -562,6 +573,7 @@ export default function Page() {
       return;
     }
 
+    chime.arm();
     setLoading(true);
     setErrorText("");
     setAnalysis(null);
@@ -591,6 +603,8 @@ export default function Page() {
       const payload = await res.json();
       const normalized = extractAnalysis(payload);
       setAnalysis(normalized);
+      const report = payload?.object ?? payload;
+      if (Array.isArray(report?.risks) || Array.isArray(report?.observations)) chime.finish();
 
       if (normalized.extractedText) {
         setPreviewText(normalized.extractedText);
@@ -616,8 +630,9 @@ export default function Page() {
         className="relative z-10 mx-auto max-w-[1540px] px-4 py-5 md:px-6 md:py-6"
       >
         <header className="mb-6 grid gap-4 xl:grid-cols-[1.45fr_360px]">
-          <div className="rounded-[32px] border border-black/6 bg-white/85 p-6 shadow-[0_18px_60px_rgba(0,0,0,0.05)] backdrop-blur-xl md:p-8">
-            <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+          <div className="relative isolate overflow-hidden rounded-[32px] border border-black/6 bg-white/85 p-6 shadow-[0_18px_60px_rgba(0,0,0,0.05)] backdrop-blur-xl md:p-8">
+            <ChessField header />
+            <div className="relative mb-5 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
               <div className="max-w-4xl">
                 <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.28em] text-emerald-700 shadow-sm">
                   <Shield className="h-3.5 w-3.5 text-emerald-700" />
@@ -736,6 +751,15 @@ export default function Page() {
               )}
             </button>
 
+            <button type="button" aria-pressed={chime.enabled && !chime.unavailable}
+              disabled={chime.unavailable} onClick={chime.toggle}
+              className="mx-auto mt-2 flex min-h-10 items-center justify-center gap-2 rounded-full px-3 text-xs font-medium text-zinc-600 hover:bg-zinc-50 aria-pressed:text-emerald-800 disabled:opacity-60">
+              {chime.enabled && !chime.unavailable ? <Bell size={15} /> : <BellOff size={15} />}
+              {soundLabel[chime.unavailable ? 1 : 0]}
+              <span aria-hidden className="relative h-4 w-7 rounded-full bg-zinc-300" style={{ backgroundColor: chime.enabled && !chime.unavailable ? "#166653" : undefined }}>
+                <span className="absolute top-0.5 h-3 w-3 rounded-full bg-white shadow-sm" style={{left:chime.enabled && !chime.unavailable ? 14 : 2}} />
+              </span>
+            </button>
             {errorText && (
               <div id="guide-error" tabIndex={-1} className="mt-4 rounded-[20px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                 {errorText}
@@ -1138,7 +1162,7 @@ function AnimatedBackground() {
       />
 
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.96),transparent_34%),linear-gradient(to_bottom,rgba(255,255,255,0.7),rgba(248,248,248,0.96))]" />
-      <div className="absolute inset-0 opacity-[0.04] [background-image:linear-gradient(rgba(0,0,0,0.35)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,0.35)_1px,transparent_1px)] [background-size:44px_44px]" />
+      <ChessField />
     </div>
   );
 }

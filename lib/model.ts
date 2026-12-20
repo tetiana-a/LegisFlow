@@ -11,6 +11,9 @@ export function analysisModel() {
   return openai(process.env.OPENAI_MODEL || 'gpt-4o-mini');
 }
 
+// A model reading a multi-page scan can take well over the local parser's 20 s budget.
+export const TRANSCRIBE_TIMEOUT_MS = 60_000;
+
 /** Gemini reads PDFs itself (scans, and fonts whose text layer is broken), so we let it transcribe them. */
 export function canReadPdf(): boolean {
   return Boolean(process.env.GOOGLE_GENERATIVE_AI_API_KEY);
@@ -20,6 +23,7 @@ export async function transcribePdf(bytes: Buffer): Promise<string> {
   const { text } = await generateText({
     model: analysisModel(),
     temperature: 0,
+    abortSignal: AbortSignal.timeout(TRANSCRIBE_TIMEOUT_MS),
     messages: [
       {
         role: 'user',

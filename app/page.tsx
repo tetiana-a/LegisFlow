@@ -67,6 +67,7 @@ type Translation = {
   extractedTextLabel: string;
   uploadRequired: string;
   unknownError: string;
+  httpErrors: Record<number, string>;
   summaryFallback: string;
   citations: string;
   citationsHint: string;
@@ -166,6 +167,12 @@ const translations: Record<Lang, Translation> = {
     extractedTextLabel: "Extracted text",
     uploadRequired: "Please upload a file or paste text first.",
     unknownError: "Something went wrong during analysis.",
+    httpErrors: {
+      413: "The file is too large or the text is too long.",
+      415: "This file type is not supported. Upload PDF, DOCX, TXT or MD.",
+      422: "The document could not be read. Try another file or paste the text.",
+      429: "Too many checks in a short time. Please try again in a few minutes.",
+    },
     summaryFallback:
       "The document was processed, but no summary was returned by the model.",
     citations: "LAW CITED",
@@ -234,6 +241,12 @@ const translations: Record<Lang, Translation> = {
     extractedTextLabel: "Витягнутий текст",
     uploadRequired: "Спочатку завантаж файл або встав текст.",
     unknownError: "Щось пішло не так під час аналізу.",
+    httpErrors: {
+      413: "Файл завеликий або текст задовгий.",
+      415: "Цей тип файлу не підтримується. Завантажте PDF, DOCX, TXT або MD.",
+      422: "Не вдалося прочитати документ. Спробуйте інший файл або вставте текст.",
+      429: "Забагато перевірок за короткий час. Спробуйте за кілька хвилин.",
+    },
     summaryFallback:
       "Документ оброблено, але модель не повернула короткий висновок.",
     citations: "ЦИТОВАНЕ ЗАКОНОДАВСТВО",
@@ -300,6 +313,12 @@ const translations: Record<Lang, Translation> = {
     extractedTextLabel: "Извлечённый текст",
     uploadRequired: "Сначала загрузите файл или вставьте текст.",
     unknownError: "Во время анализа что-то пошло не так.",
+    httpErrors: {
+      413: "Файл слишком большой или текст слишком длинный.",
+      415: "Этот тип файла не поддерживается. Загрузите PDF, DOCX, TXT или MD.",
+      422: "Не удалось прочитать документ. Попробуйте другой файл или вставьте текст.",
+      429: "Слишком много проверок за короткое время. Попробуйте через несколько минут.",
+    },
     summaryFallback:
       "Документ обработан, но модель не вернула краткий вывод.",
     citations: "ЦИТИРУЕМОЕ ЗАКОНОДАТЕЛЬСТВО",
@@ -366,6 +385,12 @@ const translations: Record<Lang, Translation> = {
     extractedTextLabel: "Extrahierter Text",
     uploadRequired: "Bitte zuerst eine Datei hochladen oder Text einfügen.",
     unknownError: "Bei der Analyse ist ein Fehler aufgetreten.",
+    httpErrors: {
+      413: "Die Datei ist zu groß oder der Text zu lang.",
+      415: "Dieser Dateityp wird nicht unterstützt. Bitte PDF, DOCX, TXT oder MD hochladen.",
+      422: "Das Dokument konnte nicht gelesen werden. Andere Datei versuchen oder Text einfügen.",
+      429: "Zu viele Prüfungen in kurzer Zeit. Bitte in ein paar Minuten erneut versuchen.",
+    },
     summaryFallback:
       "Das Dokument wurde verarbeitet, aber das Modell hat keine Zusammenfassung geliefert.",
     citations: "ZITIERTE RECHTSVORSCHRIFTEN",
@@ -433,6 +458,12 @@ const translations: Record<Lang, Translation> = {
     extractedTextLabel: "Extrahovaný text",
     uploadRequired: "Nejprve nahraj soubor nebo vlož text.",
     unknownError: "Během analýzy došlo k chybě.",
+    httpErrors: {
+      413: "Soubor je příliš velký nebo je text příliš dlouhý.",
+      415: "Tento typ souboru není podporován. Nahrajte PDF, DOCX, TXT nebo MD.",
+      422: "Dokument se nepodařilo přečíst. Zkuste jiný soubor nebo vložte text.",
+      429: "Příliš mnoho kontrol v krátké době. Zkuste to za pár minut.",
+    },
     summaryFallback:
       "Dokument byl zpracován, ale model nevrátil stručné shrnutí.",
     citations: "CITOVANÉ PŘEDPISY",
@@ -597,8 +628,8 @@ export default function Page() {
       });
 
       if (!res.ok) {
-        const message = await res.text();
-        throw new Error(message || t.unknownError);
+        // the server's own message is English; show the user's language instead of raw JSON
+        throw new Error(t.httpErrors[res.status] ?? t.unknownError);
       }
 
       const payload = await res.json();

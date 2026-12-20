@@ -35,7 +35,10 @@ export async function POST(req: Request) {
       const bytes = Buffer.from(await file.arrayBuffer());
       const invalid = checkUpload(file.name, bytes);
       if (invalid) return fail(invalid.message, invalid.status);
-      const extracted = await withTimeout(readFile(file.name, bytes)).catch(() => null);
+      const extracted = await readFile(file.name, bytes).catch((e) => {
+        console.error("document read failed:", e instanceof Error ? e.message : "unknown"); // no document content in logs
+        return null;
+      });
       if (extracted === null) return fail("The document could not be read. Try another file or paste the text.", 422);
       text = [text, extracted].filter(Boolean).join("\n\n");
     }
@@ -104,9 +107,10 @@ async function readFile(name: string, bytes: Buffer): Promise<string> {
     try {
       const text = normalizeText(await transcribePdf(bytes));
       if (text) return text;
-    } catch {
-      // fall back to the text layer below
+    } catch (e) {
+      // fall back to the text layer below; the local parser keeps its own time limit
+      console.error("PDF transcription failed:", e instanceof Error ? e.message : "unknown");
     }
   }
-  return extractDocumentText(name, bytes);
+  return withTimeout(extractDocumentText(name, bytes));
 }

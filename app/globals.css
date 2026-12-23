@@ -71,23 +71,105 @@ body {
   html { scroll-behavior: auto; }
 }
 
-/* Keep the board still. Only the silhouettes move inside their squares. */
+/* Roaming board behind the page */
+.lex-field {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: repeating-conic-gradient(rgb(32 83 72 / 3.5%) 0 25%, transparent 0 50%) 0 0 / 128px 128px;
+}
+.lex-roamer {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  padding: 7px 0;
+  transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%));
+  fill: #164438;
+  opacity: .2;
+}
+.lex-roamer[data-white=true] { fill: #886b3e; }
+.lex-roamer svg { display: block; width: 100%; height: 100%; }
+
+/* Hero board: a tilted plane with upright pieces. --tilt and --turn are undone on each piece. */
+.lex-stage {
+  --tilt: 56deg;
+  --turn: -24deg;
+  position: relative;
+  width: 230px;
+  height: 230px;
+  margin: 8px auto -34px;
+  perspective: 1000px;
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  .lex-hero { min-height: 364px; }
+  .lex-stage { position: absolute; right: 76px; bottom: -8px; width: 292px; height: 292px; margin: 0; }
+}
+.lex-board {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt)) rotateZ(var(--turn));
+  border-radius: 4px;
+  background: repeating-conic-gradient(#a9c4ba 0 25%, #f6f4ec 0 50%) 0 0 / 25% 25%;
+  box-shadow: 0 0 0 7px #fbfaf5, 0 0 0 8px #c9b78f, -10px 26px 44px 6px rgb(20 59 54 / 22%);
+}
+.lex-man, .lex-mark {
+  position: absolute;
+  width: 12.5%;
+  height: 12.5%;
+  transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%));
+}
+.lex-mark { background: rgb(201 164 88 / 38%); }
+.lex-man { transform-style: preserve-3d; }
+.lex-man::before {
+  content: "";
+  position: absolute;
+  inset: 14% 4% 4% 14%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(13 47 41 / 42%), transparent);
+}
+.lex-lift { position: absolute; inset: 0; transform-style: preserve-3d; }
+.lex-man svg {
+  position: absolute;
+  left: -5%;
+  bottom: 34%;
+  width: 110%;
+  overflow: visible;
+  transform-origin: 50% 98%;
+  transform: rotateZ(calc(var(--turn) * -1)) rotateX(calc(var(--tilt) * -1));
+  fill: url(#lex-green);
+  stroke: #0d2f29;
+  stroke-width: 1;
+}
+.lex-man[data-white=true] svg { fill: url(#lex-ivory); stroke: #9c8656; }
+.lex-man[data-gone=true] svg, .lex-man[data-gone=true]::before { opacity: 0; }
+
 @media (prefers-reduced-motion: no-preference) {
-  .lex-chess-piece {
-    animation-name: lex-chess-drift;
-    animation-timing-function: ease-in-out;
-    animation-iteration-count: infinite;
-  }
+  .lex-roamer { transition: transform 1s cubic-bezier(.45,.05,.2,1); animation: lex-appear 1.2s ease-out backwards; }
+  .lex-roamer[data-moved=true] svg { animation: lex-hop 1s ease-in-out; }
+  .lex-man { transition: transform .85s cubic-bezier(.45,.05,.2,1); }
+  .lex-man svg, .lex-man::before { transition: opacity .35s, transform .9s cubic-bezier(.5,0,.75,.4); }
+  /* A captured piece stays until the capturing one lands. */
+  .lex-man[data-gone=true] svg, .lex-man[data-gone=true]::before { transition-delay: .5s; }
+  .lex-man[data-moved=true] .lex-lift { animation: lex-lift .85s ease-in-out; }
+  .lex-man[data-type=n] { --lift: 40px; }
+  .lex-mark-to { animation: lex-appear .5s .45s ease-out backwards; }
+  .lex-man[data-mated=true]::before { animation: lex-mate 1.5s .7s ease-out 3 both; }
 }
+.lex-man[data-mated=true] svg {
+  transform: rotateZ(calc(var(--turn) * -1)) rotateX(calc(var(--tilt) * -1)) rotateZ(78deg);
+  transition-delay: 1.4s;
+}
+@keyframes lex-appear { from { opacity: 0; } }
+@keyframes lex-hop { 50% { transform: translateY(-7px) scale(1.08); } }
+@keyframes lex-lift { 50% { transform: translateZ(var(--lift, 14px)); } }
+@keyframes lex-mate {
+  from { box-shadow: 0 0 0 0 rgb(190 140 50 / 85%); }
+  to { box-shadow: 0 0 0 26px rgb(190 140 50 / 0%); }
+}
+@media print { .lex-field, .lex-stage { display: none; } }
 
-@keyframes lex-chess-drift {
-  0%, 100% { transform: translateY(1px); opacity: 0.67; }
-  50% { transform: translateY(-3px); opacity: 1; }
-}
-
-@media print {
-  .lex-chess-piece { animation: none; }
-}
 /* Workspace surfaces */
 .lex-workspace {
   --ink: #143b36;

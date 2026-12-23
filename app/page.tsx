@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChessField } from "@/components/chess-field";
+import { ChessField, ChessGame } from "@/components/chess-field";
 import { useReviewChime } from "@/components/use-review-chime";
 import { Bell, BellOff } from "lucide-react";
 import { MotionConfig, motion } from "framer-motion";
@@ -530,6 +530,7 @@ function extractAnalysis(payload: any): AnalysisResult {
 }
 
 export default function Page() {
+  const [paused, setPaused] = useState(false);
   const [lang, setLang] = useState<Lang>("en");
   const t: Translation = useMemo(() => translations[lang], [lang]);
 
@@ -653,7 +654,7 @@ export default function Page() {
   return (
     <MotionConfig reducedMotion="user">
     <div className="relative min-h-screen overflow-hidden bg-white text-black">
-      <AnimatedBackground />
+      <AnimatedBackground paused={paused} />
 
       <motion.main
         initial={{ opacity: 0, y: 18 }}
@@ -663,7 +664,6 @@ export default function Page() {
       >
         <header className="mb-5 grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
           <div className="lex-pane lex-hero relative isolate overflow-hidden">
-            <ChessField header />
             <div className="relative flex flex-wrap items-center justify-between gap-4">
               <div className="lex-signature">
                 <Scale size={23} strokeWidth={1.3} aria-hidden />
@@ -679,7 +679,8 @@ export default function Page() {
               </div>
             </div>
             <h1 className="relative">{t.title}</h1>
-            <p className="relative max-w-3xl text-balance leading-7">{t.subtitle}</p>
+            <p className="relative max-w-3xl text-balance leading-7 lg:max-w-lg">{t.subtitle}</p>
+            <ChessGame paused={paused} />
           </div>
 
           <div className="lex-pane lex-details">
@@ -702,7 +703,7 @@ export default function Page() {
               </h2>
             </div>
 
-            <GuideMascot lang={lang} step={guideStep} hints={t.guide} name={t.guideName} closeLabel={t.guideClose} showLabel={t.guideShow} />
+            <GuideMascot paused={paused} onPausedChange={setPaused} lang={lang} step={guideStep} hints={t.guide} name={t.guideName} closeLabel={t.guideClose} showLabel={t.guideShow} />
 
             <input
               disabled={loading}
@@ -1136,7 +1137,7 @@ function MetricCard({ title, value }: { title: string; value: string }) {
   );
 }
 
-function AnimatedBackground() {
+function AnimatedBackground({ paused }: { paused: boolean }) {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden">
       <motion.div
@@ -1182,7 +1183,7 @@ function AnimatedBackground() {
       />
 
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.96),transparent_34%),linear-gradient(to_bottom,rgba(255,255,255,0.7),rgba(248,248,248,0.96))]" />
-      <ChessField />
+      <ChessField paused={paused} />
     </div>
   );
 }

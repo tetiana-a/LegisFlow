@@ -16,6 +16,8 @@ export type GuideStep =
   "start" | "run" | "loading" | "high" | "review" | "nolaw" | "error";
 
 type Props = {
+  paused: boolean;
+  onPausedChange: (paused: boolean) => void;
   lang: keyof typeof labels;
   step: GuideStep;
   hints: Record<GuideStep, string>;
@@ -261,6 +263,8 @@ function Surprise({
 }
 
 export function GuideMascot({
+  paused,
+  onPausedChange,
   lang,
   step,
   hints,
@@ -277,7 +281,6 @@ export function GuideMascot({
   useEffect(() => setFailed(false), [lang, open]);
   const [locale, listen, mute, show, unavailable] = labels[lang];
   const hint = hints[step];
-  const [paused, setPaused] = useState(false);
   const [ready, setReady] = useState(false);
   const [quiet, setQuiet] = useState(false);
   const [serial, setSerial] = useState(-1);
@@ -558,7 +561,7 @@ export function GuideMascot({
                 <button
                   type="button"
                   className="inline-flex items-center gap-1 py-2 text-emerald-900 hover:underline"
-                  onClick={() => setPaused((v) => !v)}
+                  onClick={() => onPausedChange(!paused)}
                 >
                   {paused ? <Play size={14} /> : <Pause size={14} />}
                   {paused ? run : pause}
